@@ -1,30 +1,117 @@
-from fastapi import APIRouter,Request
-from datetime import datetime,timezone
-from app.middleware.session_auth import current_user
-from app.database.mongodb import login_history,client,departments
+from datetime import datetime, timezone
+
+from fastapi import APIRouter, HTTPException, Request
+from pymongo.errors import DuplicateKeyError
+
+from app.database.mongodb import client, departments, login_history, users
 from app.database.redis import client as redis_client
+from app.middleware.session_auth import current_user
 from app.models.department import DepartmentCreate
-router=APIRouter(prefix="/api/admin",tags=["admin"])
+from app.services.session_service import list_sessions
+
+
+router = APIRouter(prefix="/api/admin", tags=["admin"])
+
+
+@router.get("/overview")
+async def overview(request: Request):
+    await current_user(request, ["admin"])
+
+    return {
+        "active_sessions": len(await list_sessions()),
+        "users": await users.count_documents({}),
+        "departments": await departments.count_documents({}),
+        "login_events": await login_history.count_documents({}),
+    }
+
+
 @router.get("/logs")
-async def get_logs(request:Request):
-    await current_user(request,["admin"]);rows=[]
-    async for x in login_history.find().sort("date",-1).limit(100):rows.append({"email":x.get("email"),"ip":x.get("ip"),"succes":x.get("succes"),"raison":x.get("raison"),"date":x.get("date").isoformat() if x.get("date") else None})
-    return {"logs":rows}
+async def get_logs(request: Request):
+    await current_user(request, ["admin"])
+    rows = []
+
+    async for item in login_history.find().sort("date", -1).limit(100):
+        rows.append(
+            {
+                "email": item.get("email", ""),
+                "ip": item.get("ip", ""),
+                "succes": item.get("succes", False),
+                "raison": item.get("raison", ""),
+                "date": item.get("date").isoformat() if item.get("date") else None,
+            }
+        )
+
+    return {"logs": rows}
+
+
 @router.get("/health")
-async def health(request:Request):
-    await current_user(request,["it","admin"])
-    try:await client.admin.command("ping");mongo="OK"
-    except Exception:mongo="DOWN"
-    try:await redis_client.ping();redis="OK"
-    except Exception:redis="DOWN"
-    rows=[]
-    async for x in login_history.find().sort("date",-1).limit(10):rows.append({"email":x.get("email"),"succes":x.get("succes"),"date":x.get("date").isoformat() if x.get("date") else None})
-    return {"services":[{"name":"FastAPI","status":"OK"},{"name":"MongoDB","status":mongo},{"name":"Redis","status":redis}],"logs":rows}
+async def health(request: Request):
+    await current_user(request, ["it", "admin"])
+
+    try:
+        await client.admin.command("ping")
+        mongo_status = "OK"
+    except Exception:
+        mongo_status = "DOWN"
+
+    try:
+        await redis_client.ping()
+        redis_status = "OK"
+    except Exception:
+        redis_status = "DOWN"
+
+    rows = []
+    async for item in login_history.find().sort("date", -1).limit(10):
+        rows.append(
+            {
+                "email": item.get("email", ""),
+                "succes": item.get("succes", False),
+                "date": item.get("date").isoformat() if item.get("date") else None,
+            }
+        )
+
+    return {
+        "services": [
+            {"name": "FastAPI", "status": "OK"},
+            {"name": "MongoDB", "status": mongo_status},
+            {"name": "Redis", "status": redis_status},
+        ],
+        "logs": rows,
+    }
+
+
 @router.get("/departments")
-async def get_departments(request:Request):
-    await current_user(request,["admin"]);rows=[]
-    async for d in departments.find().sort("nom",1):rows.append({"id":str(d["_id"]),"nom":d["nom"],"description":d.get("description",""),"statut":d.get("statut","actif")})
-    return {"departments":rows}
+async def get_departments(request: Request):
+    await current_user(request, ["admin"])
+    rows = []
+
+    async for department in departments.find().sort("nom", 1):
+        rows.append(
+            {
+                "id": str(department["_id"]),
+                "nom": department["nom"],
+                "description": department.get("description", ""),
+                "statut": department.get("statut", "actif"),
+            }
+        )
+
+    return {"departments": rows}
+
+
 @router.post("/departments")
-async def add_department(data:DepartmentCreate,request:Request):
-    await current_user(request,["admin"]);r=await departments.insert_one({"nom":data.nom,"description":data.description,"dateCreation":datetime.now(timezone.utc),"statut":"actif"});return {"id":str(r.inserted_id)}
+async def add_department(data: DepartmentCreate, request: Request):
+    await current_user(request, ["admin"])
+
+    try:
+        result = await departments.insert_one(
+            {
+                "nom": data.nom.strip(),
+                "description": data.description.strip(),
+                "dateCreation": datetime.now(timezone.utc),
+                "statut": "actif",
+            }
+        )
+    except DuplicateKeyError as exc:
+        raise HTTPException(409, "Ce département existe déjà") from exc
+
+    return {"id": str(result.inserted_id), "message": "Département créé"}
