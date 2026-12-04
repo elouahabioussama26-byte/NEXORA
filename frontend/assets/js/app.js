@@ -13,13 +13,43 @@ async function request(path, options = {}) {
   });
 
   const raw = await response.text();
-  const data = raw ? JSON.parse(raw) : {};
+  let data = {};
+
+  try {
+    data = raw ? JSON.parse(raw) : {};
+  } catch {
+    data = { detail: raw };
+  }
 
   if (!response.ok) {
-    throw new Error(data.detail || "Une erreur est survenue.");
+    const detail = data.detail ?? data.message ?? "Une erreur est survenue.";
+    throw new Error(formatApiError(detail));
   }
 
   return data;
+}
+
+function formatApiError(detail) {
+  if (typeof detail === "string") return detail;
+
+  if (Array.isArray(detail)) {
+    return detail.map((item) => {
+      if (typeof item === "string") return item;
+
+      const location = Array.isArray(item.loc)
+        ? item.loc.filter((part) => part !== "body").join(" → ")
+        : "";
+      const message = item.msg || item.message || JSON.stringify(item);
+
+      return location ? location + " : " + message : message;
+    }).join(" ; ");
+  }
+
+  if (detail && typeof detail === "object") {
+    return detail.message || JSON.stringify(detail);
+  }
+
+  return "Une erreur est survenue.";
 }
 
 function escapeHtml(value) {
