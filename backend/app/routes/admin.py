@@ -61,14 +61,18 @@ async def health(request: Request):
         redis_status = "DOWN"
 
     rows = []
-    async for item in login_history.find().sort("date", -1).limit(10):
-        rows.append(
-            {
-                "email": item.get("email", ""),
-                "succes": item.get("succes", False),
-                "date": item.get("date").isoformat() if item.get("date") else None,
-            }
-        )
+    if mongo_status == "OK":
+        try:
+            async for item in login_history.find().sort("date", -1).limit(10):
+                rows.append(
+                    {
+                        "email": item.get("email", ""),
+                        "succes": item.get("succes", False),
+                        "date": item.get("date").isoformat() if item.get("date") else None,
+                    }
+                )
+        except Exception:
+            rows = []
 
     return {
         "services": [
@@ -112,6 +116,12 @@ async def add_department(data: DepartmentCreate, request: Request):
             }
         )
     except DuplicateKeyError as exc:
-        raise HTTPException(409, "Ce département existe déjà") from exc
+        raise HTTPException(
+            status_code=409,
+            detail="Ce département existe déjà",
+        ) from exc
 
-    return {"id": str(result.inserted_id), "message": "Département créé"}
+    return {
+        "id": str(result.inserted_id),
+        "message": "Département créé",
+    }

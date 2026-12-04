@@ -1,11 +1,21 @@
 from motor.motor_asyncio import AsyncIOMotorClient
-from app.config import MONGODB_URL,MONGODB_DATABASE
-client=AsyncIOMotorClient(MONGODB_URL)
-db=client[MONGODB_DATABASE]
-users=db["users"]
-departments=db["departments"]
-login_history=db["login_history"]
+
+from app.config import MONGODB_DATABASE, MONGODB_URL
+
+
+client = AsyncIOMotorClient(
+    MONGODB_URL,
+    serverSelectionTimeoutMS=5000,
+)
+database = client[MONGODB_DATABASE]
+
+users = database["users"]
+departments = database["departments"]
+login_history = database["login_history"]
+
+
 async def initialize_mongodb():
-    await users.create_index("email",unique=True)
-    await departments.create_index("nom",unique=True)
+    await client.admin.command("ping")
+    await users.create_index("email", unique=True)
+    await departments.create_index("nom", unique=True)
     await login_history.create_index("date")
