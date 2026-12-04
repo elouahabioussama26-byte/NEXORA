@@ -1,4 +1,13 @@
-from app.services.session_service import token_hash
-def test_revocation_key_uses_token_hash():
-    token="revoked-session-token"
-    assert f"session:data:{token_hash(token)}" != f"session:data:{token}"
+import pytest
+from bson import ObjectId
+from app.services.session_service import create_session,get_session,revoke_session
+
+@pytest.mark.asyncio
+async def test_revoked_session_token_cannot_be_reused():
+    user={"_id":ObjectId(),"nom":"Revocation Test User","role":"it","departement":None}
+    token=await create_session(user,"127.0.0.1","pytest")
+    session=await get_session(token)
+    assert session is not None
+    assert await revoke_session(session["session_ref"])
+    assert await get_session(token) is None
+    assert not await revoke_session(session["session_ref"])
