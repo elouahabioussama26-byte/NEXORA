@@ -1,1 +1,49 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RH | NEXORA</title><link rel="stylesheet" href="/assets/css/style.css"></head><body data-protected="true"><header class="appbar"><a class="brand" href="dashboard.html"><img src="/assets/images/nexora-logo.svg"></a><div class="top-right"><span id="current-role" class="role-label">RH</span><span id="avatar" class="avatar-square">R</span><button class="logout" data-logout>Déconnexion</button></div></header><div class="layout"><aside class="sidebar"><div class="side-title">ESPACE RH</div><a class="nav-link active" href="#jobs"><span>▤</span> Postes ouverts</a><a class="nav-link" href="#applications"><span>♙</span> Candidatures</a></aside><main class="content"><div class="page-head"><div><h1>Tableau de bord RH</h1><div class="muted">Module recrutement.</div></div></div><section class="panel" id="jobs"><h2>Postes ouverts</h2><p class="muted">Titre, département, date de publication et statut.</p><div class="empty">Aucun poste disponible.</div></section><section class="panel" id="applications"><h2>Candidatures</h2><p class="muted">Nom, poste, date et statut.</p><div class="empty">Aucune candidature disponible.</div></section></main></div><script src="/assets/js/app.js"></script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RH | NEXORA</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body data-protected="true" data-role="rh">
+  <header class="appbar">
+    <a class="brand" href="dashboard.html"><img src="/assets/images/nexora-logo.jpg" alt="NEXORA"></a>
+    <div class="top-right">
+      <span id="current-role" class="role-label">RH</span>
+      <button id="avatar" class="avatar-square" type="button" data-logout title="Se déconnecter" aria-label="Se déconnecter">R</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="side-title">ESPACE RH</div>
+      <a class="nav-link active" href="#jobs"><span>▤</span> Postes ouverts</a>
+      <a class="nav-link" href="#applications"><span>♙</span> Candidatures</a>
+    </aside>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1>Tableau de bord RH</h1>
+          <div class="muted">Module de recrutement.</div>
+        </div>
+      </div>
+
+      <section class="panel" id="jobs">
+        <h2>Postes ouverts</h2>
+        <p class="muted">Titre, département, date de publication et statut.</p>
+        <div class="empty">Aucun poste disponible.</div>
+      </section>
+
+      <section class="panel" id="applications">
+        <h2>Candidatures</h2>
+        <p class="muted">Nom du candidat, poste, date et statut.</p>
+        <div class="empty">Aucune candidature disponible.</div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/assets/js/app.js"></script>
+</body>
+</html>

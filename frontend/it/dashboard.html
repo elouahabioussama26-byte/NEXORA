@@ -1,1 +1,59 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IT | NEXORA</title><link rel="stylesheet" href="/assets/css/style.css"></head><body data-protected="true"><header class="appbar"><a class="brand" href="dashboard.html"><img src="/assets/images/nexora-logo.svg"></a><div class="top-right"><span id="current-role" class="role-label">IT</span><span id="avatar" class="avatar-square">I</span><button class="logout" data-logout>Déconnexion</button></div></header><div class="layout"><aside class="sidebar"><div class="side-title">ESPACE IT</div><a class="nav-link active" href="dashboard.html"><span>▦</span> Tableau technique</a><a class="nav-link" href="#logs"><span>≡</span> Logs récents</a></aside><main class="content"><div class="page-head"><div><h1>Tableau de bord IT</h1><div class="muted">État technique des services.</div></div></div><section class="panel"><h2>Statut des services</h2><table><thead><tr><th>Service</th><th>État</th></tr></thead><tbody id="services-body"></tbody></table></section><section class="panel" id="logs"><h2>Logs récents</h2><table><thead><tr><th>Email</th><th>Résultat</th><th>Date</th></tr></thead><tbody id="it-logs-body"></tbody></table></section></main></div><script src="/assets/js/app.js"></script><script>loadIT()</script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IT | NEXORA</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body data-protected="true" data-role="it">
+  <header class="appbar">
+    <a class="brand" href="dashboard.html"><img src="/assets/images/nexora-logo.jpg" alt="NEXORA"></a>
+    <div class="top-right">
+      <span id="current-role" class="role-label">IT</span>
+      <button id="avatar" class="avatar-square" type="button" data-logout title="Se déconnecter" aria-label="Se déconnecter">I</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="side-title">ESPACE IT</div>
+      <a class="nav-link active" href="dashboard.html"><span>▦</span> Tableau technique</a>
+      <a class="nav-link" href="#logs"><span>≡</span> Logs récents</a>
+    </aside>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1>Tableau de bord IT</h1>
+          <div class="muted">État des services et événements récents.</div>
+        </div>
+        <button class="btn btn-light" type="button" onclick="loadIT()">Actualiser</button>
+      </div>
+
+      <section class="panel">
+        <h2>Statut des services</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Service</th><th>État</th></tr></thead>
+            <tbody id="services-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="logs">
+        <h2>Logs récents</h2>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Email</th><th>Événement</th><th>Date</th></tr></thead>
+            <tbody id="it-logs-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/assets/js/app.js"></script>
+  <script>loadIT();</script>
+</body>
+</html>

@@ -1,1 +1,114 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Utilisateurs | NEXORA</title><link rel="stylesheet" href="/assets/css/style.css"></head><body data-protected="true"><header class="appbar"><a class="brand" href="dashboard.html"><img src="/assets/images/nexora-logo.svg"></a><div class="top-right"><span id="current-role" class="role-label">ADMIN</span><span id="avatar" class="avatar-square">A</span><button class="logout" data-logout>Déconnexion</button></div></header><div class="layout"><aside class="sidebar"><div class="side-title">ADMINISTRATION</div><a class="nav-link" href="dashboard.html"><span>▦</span> Vue générale</a><a class="nav-link" href="sessions.html"><span>◷</span> Sessions</a><a class="nav-link active" href="users.html"><span>♙</span> Utilisateurs</a><a class="nav-link" href="logs.html"><span>≡</span> Login logs</a></aside><main class="content"><div class="page-head"><div><h1>Gestion des utilisateurs</h1><div class="muted">Comptes et départements MongoDB.</div></div></div><section class="panel"><div class="toolbar"><input class="field" id="user-search" placeholder="Rechercher nom / e-mail"><button class="btn btn-light" onclick="loadUsers()">Actualiser</button></div><div class="table-wrap"><table><thead><tr><th>Nom</th><th>Département</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Action</th></tr></thead><tbody id="users-body"></tbody></table></div></section></main></div><script src="/assets/js/app.js"></script><script>loadUsers();document.querySelector("#user-search").oninput=e=>document.querySelectorAll("#users-body tr").forEach(r=>r.hidden=!r.textContent.toLowerCase().includes(e.target.value.toLowerCase()))</script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Utilisateurs | NEXORA</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body data-protected="true" data-role="admin">
+  <header class="appbar">
+    <a class="brand" href="dashboard.html"><img src="/assets/images/nexora-logo.jpg" alt="NEXORA"></a>
+    <div class="top-right">
+      <span id="current-role" class="role-label">ADMIN</span>
+      <button id="avatar" class="avatar-square" type="button" data-logout title="Se déconnecter" aria-label="Se déconnecter">A</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="side-title">ADMINISTRATION</div>
+      <a class="nav-link" href="dashboard.html"><span>▦</span> Vue générale</a>
+      <a class="nav-link" href="sessions.html"><span>◷</span> Sessions</a>
+      <a class="nav-link active" href="users.html"><span>♙</span> Utilisateurs</a>
+      <a class="nav-link" href="logs.html"><span>≡</span> Login logs</a>
+    </aside>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1>Gestion des utilisateurs</h1>
+          <div class="muted">Comptes des employés et organisation par département.</div>
+        </div>
+      </div>
+
+      <section class="panel">
+        <h2 id="user-form-title">Créer un utilisateur</h2>
+        <form id="user-form">
+          <input id="user-id" type="hidden">
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="user-name">Nom complet</label>
+              <input class="field" id="user-name" required minlength="2" maxlength="100">
+            </div>
+            <div class="form-row">
+              <label for="user-email">Adresse e-mail</label>
+              <input class="field" id="user-email" type="email" required>
+            </div>
+            <div class="form-row" id="user-password-row">
+              <label for="user-password">Mot de passe initial</label>
+              <input class="field" id="user-password" type="password" minlength="8" maxlength="72" required>
+            </div>
+            <div class="form-row">
+              <label for="user-role">Rôle</label>
+              <select class="field" id="user-role">
+                <option value="it">IT</option>
+                <option value="rh">RH</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="user-department">Département</label>
+              <select class="field" id="user-department">
+                <option value="">Aucun département</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn" id="save-user" type="submit">Créer l'utilisateur</button>
+            <button class="btn btn-light" id="user-cancel" type="button">Réinitialiser</button>
+          </div>
+          <div id="user-message" class="message" role="status"></div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <h2>Départements</h2>
+        <form id="department-form">
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="department-name">Nom du département</label>
+              <input class="field" id="department-name" required minlength="2" maxlength="80">
+            </div>
+            <div class="form-row">
+              <label for="department-description">Description</label>
+              <input class="field" id="department-description" maxlength="300">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-light" type="submit">Ajouter le département</button>
+          </div>
+          <div id="department-message" class="message" role="status"></div>
+        </form>
+      </section>
+
+      <section class="panel">
+        <div class="panel-heading">
+          <h2>Liste des utilisateurs</h2>
+          <input class="field" id="user-search" placeholder="Rechercher nom ou e-mail" aria-label="Rechercher un utilisateur">
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Nom employé</th><th>Département</th><th>Email</th><th>Rôle</th><th>Statut</th><th>Actions</th></tr>
+            </thead>
+            <tbody id="users-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/assets/js/app.js"></script>
+  <script>loadUsers();</script>
+</body>
+</html>

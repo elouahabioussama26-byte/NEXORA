@@ -1,1 +1,31 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Connexion | NEXORA</title><link rel="stylesheet" href="/assets/css/style.css"></head><body><main class="form-card"><img class="logo" src="/assets/images/nexora-logo.svg" alt="NEXORA"><h1>Connexion</h1><p class="muted">Accédez à votre espace de travail.</p><form id="login-form"><div class="form-row"><label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="form-row"><label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn">Se connecter</button><div id="login-message" class="message"></div></form></main><script src="/assets/js/app.js"></script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Connexion | NEXORA</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body>
+  <main class="form-card">
+    <img class="logo" src="/assets/images/nexora-logo.jpg" alt="NEXORA — Innovation, Technology, Better Tomorrow">
+    <h1>Connexion</h1>
+    <p class="muted">Accédez à votre espace de travail.</p>
+
+    <form id="login-form">
+      <div class="form-row">
+        <label for="email">Adresse e-mail</label>
+        <input id="email" name="email" type="email" autocomplete="username" required>
+      </div>
+      <div class="form-row">
+        <label for="password">Mot de passe</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn" type="submit">Se connecter</button>
+      <div id="login-message" class="message" role="alert"></div>
+    </form>
+  </main>
+
+  <script src="/assets/js/app.js"></script>
+</body>
+</html>

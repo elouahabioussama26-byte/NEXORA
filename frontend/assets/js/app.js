@@ -1,1 +1,378 @@
-const API="/api", $=s=>document.querySelector(s);async function req(path,opt={}){const r=await fetch(API+path,{credentials:"same-origin",headers:{"Content-Type":"application/json"},...opt});const d=await r.json().catch(()=>({}));if(!r.ok)throw Error(d.detail||"Erreur");return d}async function logout(){try{await req("/auth/logout",{method:"POST"})}finally{location.href="/login.html"}}document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("[data-logout]").forEach(b=>b.onclick=logout);const f=$("#login-form");if(f)f.onsubmit=async e=>{e.preventDefault();try{let d=await req("/auth/login",{method:"POST",body:JSON.stringify({email:$("#email").value,password:$("#password").value})});location.href=d.redirect}catch(x){$("#login-message").textContent=x.message}};if(document.body.dataset.protected==="true")currentUser()});async function currentUser(){try{let d=await req("/auth/me");if($("#current-role"))$("#current-role").textContent=d.user.role.toUpperCase();if($("#avatar"))$("#avatar").textContent=(d.user.nom||"N")[0].toUpperCase()}catch{location.href="/login.html"}}function esc(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}function fmt(v){return v?new Date(v).toLocaleString():"—"}async function loadSessions(){try{let d=await req("/sessions");$("#active-count").textContent=d.count;$("#sessions-body").innerHTML=d.sessions.map(s=>'<tr><td>'+esc(s.nom)+'</td><td>'+esc(s.departement||"—")+'</td><td>'+esc(s.ip_address||"—")+'</td><td>'+fmt(s.created_at)+'</td><td>'+fmt(s.last_activity)+'</td><td><span class="badge">Active</span></td><td>'+Math.max(0,Math.floor((Date.now()-new Date(s.created_at))/60000))+' min</td><td><button class="btn btn-danger" data-revoke="'+s.session_ref+'">Révoquer</button></td></tr>').join("")||'<tr><td class="empty" colspan="8">Aucune session active.</td></tr>';document.querySelectorAll("[data-revoke]").forEach(b=>b.onclick=async()=>{if(confirm("Révoquer cette session ?")){await req("/sessions/"+b.dataset.revoke,{method:"DELETE"});loadSessions()}})}catch(e){$("#sessions-body").innerHTML='<tr><td colspan="8" class="empty">'+esc(e.message)+'</td></tr>'}}async function loadUsers(){try{let d=await req("/users");$("#users-body").innerHTML=d.users.map(u=>'<tr><td>'+esc(u.nom)+'</td><td>'+esc(u.departement_nom||"—")+'</td><td>'+esc(u.email)+'</td><td>'+esc(u.role)+'</td><td>'+esc(u.statut)+'</td><td><button class="btn btn-light" data-disable="'+u.id+'">Désactiver</button></td></tr>').join("")||'<tr><td colspan="6" class="empty">Aucun utilisateur.</td></tr>';document.querySelectorAll("[data-disable]").forEach(b=>b.onclick=async()=>{if(confirm("Désactiver ce compte ?")){await req("/users/"+b.dataset.disable,{method:"PATCH",body:JSON.stringify({statut:"desactive"})});loadUsers()}})}catch(e){$("#users-body").innerHTML='<tr><td colspan="6" class="empty">'+esc(e.message)+'</td></tr>'}}async function loadLogs(){try{let d=await req("/admin/logs");$("#logs-body").innerHTML=d.logs.map(x=>'<tr><td>'+esc(x.email)+'</td><td>'+esc(x.ip)+'</td><td>'+ (x.succes?"Réussie":"Échouée")+'</td><td>'+esc(x.raison)+'</td><td>'+fmt(x.date)+'</td></tr>').join("")||'<tr><td colspan="5" class="empty">Aucun historique.</td></tr>'}catch(e){$("#logs-body").innerHTML='<tr><td colspan="5">'+esc(e.message)+'</td></tr>'}}async function loadIT(){try{let d=await req("/admin/health");$("#services-body").innerHTML=d.services.map(s=>'<tr><td>'+esc(s.name)+'</td><td><span class="status-dot '+(s.status==="OK"?"":"bad")+'"></span>'+esc(s.status)+'</td></tr>').join("");$("#it-logs-body").innerHTML=d.logs.map(x=>'<tr><td>'+esc(x.email)+'</td><td>'+ (x.succes?"Réussie":"Échec")+'</td><td>'+fmt(x.date)+'</td></tr>').join("")}catch(e){$("#services-body").innerHTML='<tr><td colspan="2">'+esc(e.message)+'</td></tr>'}}
+const API = "/api";
+const $ = (selector) => document.querySelector(selector);
+let usersCache = [];
+
+async function request(path, options = {}) {
+  const headers = { ...(options.headers || {}) };
+  if (options.body) headers["Content-Type"] = "application/json";
+
+  const response = await fetch(API + path, {
+    credentials: "same-origin",
+    ...options,
+    headers,
+  });
+
+  const raw = await response.text();
+  const data = raw ? JSON.parse(raw) : {};
+
+  if (!response.ok) {
+    throw new Error(data.detail || "Une erreur est survenue.");
+  }
+
+  return data;
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;",
+  })[char]);
+}
+
+function formatDate(value) {
+  return value ? new Date(value).toLocaleString("fr-FR") : "—";
+}
+
+function showMessage(element, message, success = false) {
+  if (!element) return;
+  element.textContent = message;
+  element.classList.toggle("success", success);
+}
+
+async function logout() {
+  try {
+    await request("/auth/logout", { method: "POST" });
+  } finally {
+    window.location.href = "/login.html";
+  }
+}
+
+async function currentUser() {
+  try {
+    const result = await request("/auth/me");
+    const user = result.user;
+    const expectedRole = document.body.dataset.role;
+
+    if (expectedRole && user.role !== expectedRole) {
+      const pages = {
+        admin: "/admin/dashboard.html",
+        it: "/it/dashboard.html",
+        rh: "/rh/dashboard.html",
+      };
+      window.location.replace(pages[user.role] || "/login.html");
+      return;
+    }
+
+    if ($("#current-role")) $("#current-role").textContent = user.role.toUpperCase();
+    if ($("#avatar")) {
+      const names = (user.nom || "N").trim().split(/\s+/);
+      $("#avatar").textContent = names.slice(0, 2).map((part) => part[0]).join("").toUpperCase();
+    }
+  } catch {
+    window.location.replace("/login.html");
+  }
+}
+
+async function loadOverview() {
+  try {
+    const data = await request("/admin/overview");
+    $("#active-count").textContent = data.active_sessions;
+    $("#user-count").textContent = data.users;
+    $("#department-count").textContent = data.departments;
+    $("#login-count").textContent = data.login_events;
+  } catch (error) {
+    showMessage($("#overview-message"), error.message);
+  }
+}
+
+async function loadSessions() {
+  const body = $("#sessions-body");
+  if (!body) return;
+
+  try {
+    const data = await request("/sessions");
+    $("#active-count").textContent = data.count;
+
+    body.innerHTML = data.sessions.map((session) => {
+      const created = new Date(session.created_at);
+      const duration = Number.isNaN(created.getTime())
+        ? "—"
+        : Math.max(0, Math.floor((Date.now() - created.getTime()) / 60000)) + " min";
+
+      return "<tr>"
+        + "<td>" + escapeHtml(session.nom) + "</td>"
+        + "<td>" + escapeHtml(session.departement || "—") + "</td>"
+        + "<td>" + escapeHtml(session.ip_address || "—") + "</td>"
+        + "<td>" + formatDate(session.created_at) + "</td>"
+        + "<td>" + formatDate(session.last_activity) + "</td>"
+        + '<td><span class="badge">Active</span></td>'
+        + "<td>" + duration + "</td>"
+        + '<td><button class="btn btn-danger" data-revoke="' + escapeHtml(session.session_ref) + '">Révoquer</button></td>'
+        + "</tr>";
+    }).join("") || '<tr><td class="empty" colspan="8">Aucune session active.</td></tr>';
+
+    body.querySelectorAll("[data-revoke]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        if (!window.confirm("Révoquer cette session ?")) return;
+        button.disabled = true;
+        try {
+          await request("/sessions/" + encodeURIComponent(button.dataset.revoke), { method: "DELETE" });
+          await loadSessions();
+        } catch (error) {
+          window.alert(error.message);
+          button.disabled = false;
+        }
+      });
+    });
+
+    filterTable("#session-search", "#sessions-body");
+  } catch (error) {
+    body.innerHTML = '<tr><td class="empty" colspan="8">' + escapeHtml(error.message) + "</td></tr>";
+  }
+}
+
+function filterTable(inputSelector, bodySelector) {
+  const input = $(inputSelector);
+  const body = $(bodySelector);
+  if (!input || !body) return;
+
+  const query = input.value.toLowerCase();
+  body.querySelectorAll("tr").forEach((row) => {
+    row.hidden = !row.textContent.toLowerCase().includes(query);
+  });
+}
+
+async function loadUsers() {
+  const body = $("#users-body");
+  if (!body) return;
+
+  try {
+    const [userData, departmentData] = await Promise.all([
+      request("/users"),
+      request("/admin/departments"),
+    ]);
+
+    usersCache = userData.users;
+    const departmentSelect = $("#user-department");
+    if (departmentSelect) {
+      departmentSelect.innerHTML = '<option value="">Aucun département</option>'
+        + departmentData.departments
+          .filter((department) => department.statut === "actif")
+          .map((department) => '<option value="' + escapeHtml(department.id) + '">'
+            + escapeHtml(department.nom) + "</option>")
+          .join("");
+    }
+
+    body.innerHTML = usersCache.map((user) => {
+      const action = user.statut === "actif" ? "Désactiver" : "Réactiver";
+      const actionClass = user.statut === "actif" ? "btn-light" : "btn";
+      return "<tr>"
+        + "<td>" + escapeHtml(user.nom) + "</td>"
+        + "<td>" + escapeHtml(user.departement_nom || "—") + "</td>"
+        + "<td>" + escapeHtml(user.email) + "</td>"
+        + "<td>" + escapeHtml(user.role.toUpperCase()) + "</td>"
+        + '<td><span class="badge ' + (user.statut === "actif" ? "" : "badge-off") + '">'
+        + escapeHtml(user.statut) + "</span></td>"
+        + '<td><div class="toolbar">'
+        + '<button class="btn btn-light" data-edit="' + escapeHtml(user.id) + '">Modifier</button>'
+        + '<button class="btn ' + actionClass + '" data-toggle-user="' + escapeHtml(user.id) + '">'
+        + action + "</button></div></td>"
+        + "</tr>";
+    }).join("") || '<tr><td class="empty" colspan="6">Aucun utilisateur.</td></tr>';
+
+    body.querySelectorAll("[data-edit]").forEach((button) => {
+      button.addEventListener("click", () => editUser(button.dataset.edit));
+    });
+
+    body.querySelectorAll("[data-toggle-user]").forEach((button) => {
+      button.addEventListener("click", () => toggleUser(button.dataset.toggleUser));
+    });
+
+    filterTable("#user-search", "#users-body");
+  } catch (error) {
+    body.innerHTML = '<tr><td class="empty" colspan="6">' + escapeHtml(error.message) + "</td></tr>";
+  }
+}
+
+function resetUserForm() {
+  const form = $("#user-form");
+  if (!form) return;
+  form.reset();
+  $("#user-id").value = "";
+  $("#user-password").required = true;
+  $("#user-password-row").hidden = false;
+  $("#user-form-title").textContent = "Créer un utilisateur";
+  $("#save-user").textContent = "Créer l'utilisateur";
+  showMessage($("#user-message"), "");
+}
+
+function editUser(userId) {
+  const user = usersCache.find((item) => item.id === userId);
+  if (!user) return;
+
+  $("#user-id").value = user.id;
+  $("#user-name").value = user.nom;
+  $("#user-email").value = user.email;
+  $("#user-role").value = user.role;
+  $("#user-department").value = user.departement || "";
+  $("#user-password").required = false;
+  $("#user-password-row").hidden = true;
+  $("#user-form-title").textContent = "Modifier un utilisateur";
+  $("#save-user").textContent = "Enregistrer les modifications";
+  $("#user-form").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+
+async function saveUser(event) {
+  event.preventDefault();
+  const userId = $("#user-id").value;
+  const payload = {
+    nom: $("#user-name").value.trim(),
+    email: $("#user-email").value.trim(),
+    role: $("#user-role").value,
+    departement: $("#user-department").value || null,
+  };
+
+  if (!userId) payload.password = $("#user-password").value;
+
+  const button = $("#save-user");
+  button.disabled = true;
+
+  try {
+    if (userId) {
+      await request("/users/" + encodeURIComponent(userId), {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      });
+      showMessage($("#user-message"), "Utilisateur modifié.", true);
+    } else {
+      await request("/users", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      showMessage($("#user-message"), "Utilisateur créé.", true);
+    }
+
+    resetUserForm();
+    await loadUsers();
+  } catch (error) {
+    showMessage($("#user-message"), error.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+async function toggleUser(userId) {
+  const user = usersCache.find((item) => item.id === userId);
+  if (!user) return;
+
+  const nextStatus = user.statut === "actif" ? "desactive" : "actif";
+  const action = nextStatus === "actif" ? "réactiver" : "désactiver";
+  if (!window.confirm("Voulez-vous " + action + " ce compte ?")) return;
+
+  try {
+    await request("/users/" + encodeURIComponent(userId), {
+      method: "PATCH",
+      body: JSON.stringify({ statut: nextStatus }),
+    });
+    await loadUsers();
+  } catch (error) {
+    window.alert(error.message);
+  }
+}
+
+async function saveDepartment(event) {
+  event.preventDefault();
+
+  try {
+    await request("/admin/departments", {
+      method: "POST",
+      body: JSON.stringify({
+        nom: $("#department-name").value.trim(),
+        description: $("#department-description").value.trim(),
+      }),
+    });
+    $("#department-form").reset();
+    showMessage($("#department-message"), "Département créé.", true);
+    await loadUsers();
+  } catch (error) {
+    showMessage($("#department-message"), error.message);
+  }
+}
+
+async function loadLogs() {
+  const body = $("#logs-body");
+  if (!body) return;
+
+  try {
+    const data = await request("/admin/logs");
+    body.innerHTML = data.logs.map((log) => "<tr>"
+      + "<td>" + escapeHtml(log.email) + "</td>"
+      + "<td>" + escapeHtml(log.ip) + "</td>"
+      + "<td>" + (log.succes ? '<span class="badge">Réussie</span>' : '<span class="badge badge-off">Échouée</span>') + "</td>"
+      + "<td>" + escapeHtml(log.raison) + "</td>"
+      + "<td>" + formatDate(log.date) + "</td>"
+      + "</tr>").join("") || '<tr><td class="empty" colspan="5">Aucun historique.</td></tr>';
+  } catch (error) {
+    body.innerHTML = '<tr><td class="empty" colspan="5">' + escapeHtml(error.message) + "</td></tr>";
+  }
+}
+
+async function loadIT() {
+  const servicesBody = $("#services-body");
+  if (!servicesBody) return;
+
+  try {
+    const data = await request("/admin/health");
+    servicesBody.innerHTML = data.services.map((service) => "<tr>"
+      + "<td>" + escapeHtml(service.name) + "</td>"
+      + '<td><span class="status-dot ' + (service.status === "OK" ? "" : "bad") + '"></span>'
+      + escapeHtml(service.status) + "</td>"
+      + "</tr>").join("");
+
+    $("#it-logs-body").innerHTML = data.logs.map((log) => "<tr>"
+      + "<td>" + escapeHtml(log.email) + "</td>"
+      + "<td>" + (log.succes ? "Connexion réussie" : "Connexion échouée") + "</td>"
+      + "<td>" + formatDate(log.date) + "</td>"
+      + "</tr>").join("") || '<tr><td class="empty" colspan="3">Aucun événement récent.</td></tr>';
+  } catch (error) {
+    servicesBody.innerHTML = '<tr><td class="empty" colspan="2">' + escapeHtml(error.message) + "</td></tr>";
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll("[data-logout]").forEach((button) => {
+    button.addEventListener("click", logout);
+  });
+
+  const loginForm = $("#login-form");
+  if (loginForm) {
+    loginForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      showMessage($("#login-message"), "");
+
+      try {
+        const result = await request("/auth/login", {
+          method: "POST",
+          body: JSON.stringify({
+            email: $("#email").value.trim(),
+            password: $("#password").value,
+          }),
+        });
+        window.location.href = result.redirect;
+      } catch (error) {
+        showMessage($("#login-message"), error.message);
+      }
+    });
+  }
+
+  if (document.body.dataset.protected === "true") currentUser();
+
+  if ($("#user-form")) $("#user-form").addEventListener("submit", saveUser);
+  if ($("#user-cancel")) $("#user-cancel").addEventListener("click", resetUserForm);
+  if ($("#department-form")) $("#department-form").addEventListener("submit", saveDepartment);
+  if ($("#session-search")) $("#session-search").addEventListener("input", () => filterTable("#session-search", "#sessions-body"));
+  if ($("#user-search")) $("#user-search").addEventListener("input", () => filterTable("#user-search", "#users-body"));
+});

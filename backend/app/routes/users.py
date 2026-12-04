@@ -34,6 +34,9 @@ async def add_user(data: UserCreate, request: Request):
 async def edit_user(user_id: str, data: UserUpdate, request: Request):
     admin = await current_user(request, ["admin"])
 
+    if data.statut == "desactive" and str(admin["_id"]) == user_id:
+        raise HTTPException(400, "Vous ne pouvez pas désactiver votre propre compte")
+
     try:
         updated = await update_user(user_id, data)
     except DuplicateKeyError as exc:
@@ -45,8 +48,6 @@ async def edit_user(user_id: str, data: UserUpdate, request: Request):
         raise HTTPException(404, "Utilisateur introuvable")
 
     if data.statut == "desactive":
-        if str(admin["_id"]) == user_id:
-            raise HTTPException(400, "Vous ne pouvez pas désactiver votre propre compte")
         await revoke_user_sessions(user_id)
 
     return {"message": "Utilisateur mis à jour"}

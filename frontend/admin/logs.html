@@ -1,1 +1,51 @@
-<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Login Logs | NEXORA</title><link rel="stylesheet" href="/assets/css/style.css"></head><body data-protected="true"><header class="appbar"><a class="brand" href="dashboard.html"><img src="/assets/images/nexora-logo.svg"></a><div class="top-right"><span id="current-role" class="role-label">ADMIN</span><span id="avatar" class="avatar-square">A</span><button class="logout" data-logout>Déconnexion</button></div></header><div class="layout"><aside class="sidebar"><div class="side-title">ADMINISTRATION</div><a class="nav-link" href="dashboard.html"><span>▦</span> Vue générale</a><a class="nav-link" href="sessions.html"><span>◷</span> Sessions</a><a class="nav-link" href="users.html"><span>♙</span> Utilisateurs</a><a class="nav-link active" href="logs.html"><span>≡</span> Login logs</a></aside><main class="content"><div class="page-head"><div><h1>Login logs</h1><div class="muted">Connexions réussies et échouées.</div></div></div><section class="panel"><div class="table-wrap"><table><thead><tr><th>Email</th><th>IP</th><th>Résultat</th><th>Raison</th><th>Date</th></tr></thead><tbody id="logs-body"></tbody></table></div></section></main></div><script src="/assets/js/app.js"></script><script>loadLogs()</script></body></html>
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login Logs | NEXORA</title>
+  <link rel="stylesheet" href="/assets/css/style.css">
+</head>
+<body data-protected="true" data-role="admin">
+  <header class="appbar">
+    <a class="brand" href="dashboard.html"><img src="/assets/images/nexora-logo.jpg" alt="NEXORA"></a>
+    <div class="top-right">
+      <span id="current-role" class="role-label">ADMIN</span>
+      <button id="avatar" class="avatar-square" type="button" data-logout title="Se déconnecter" aria-label="Se déconnecter">A</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="side-title">ADMINISTRATION</div>
+      <a class="nav-link" href="dashboard.html"><span>▦</span> Vue générale</a>
+      <a class="nav-link" href="sessions.html"><span>◷</span> Sessions</a>
+      <a class="nav-link" href="users.html"><span>♙</span> Utilisateurs</a>
+      <a class="nav-link active" href="logs.html"><span>≡</span> Login logs</a>
+    </aside>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <h1>Historique des connexions</h1>
+          <div class="muted">Tentatives de connexion réussies et échouées.</div>
+        </div>
+      </div>
+
+      <section class="panel">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Email</th><th>Adresse IP</th><th>Résultat</th><th>Raison</th><th>Date</th></tr>
+            </thead>
+            <tbody id="logs-body"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/assets/js/app.js"></script>
+  <script>loadLogs();</script>
+</body>
+</html>
