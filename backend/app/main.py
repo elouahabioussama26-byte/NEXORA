@@ -44,6 +44,11 @@ async def lifespan(app: FastAPI):
                     "tentativesEchouees": 0,
                 }
             )
+    elif not await users.find_one({"role": "admin"}):
+        raise RuntimeError(
+            "Aucun compte Admin trouvé. Définissez ADMIN_EMAIL et ADMIN_PASSWORD "
+            "dans le terminal avant de démarrer NEXORA."
+        )
 
     yield
 
