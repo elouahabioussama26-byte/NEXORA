@@ -1,11 +1,18 @@
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.config import ADMIN_EMAIL, ADMIN_PASSWORD, FRONTEND_DIR
+from app.config import (
+    ADMIN_EMAIL,
+    ADMIN_PASSWORD,
+    COOKIE_NAME,
+    COOKIE_SECURE,
+    FRONTEND_DIR,
+    SESSION_TTL,
+)
 from app.database.mongodb import client as mongo_client
 from app.database.mongodb import initialize_mongodb, users
 from app.database.redis import client as redis_client
@@ -18,12 +25,12 @@ async def lifespan(app: FastAPI):
     await initialize_mongodb()
 
     if ADMIN_EMAIL and ADMIN_PASSWORD:
+        email = ADMIN_EMAIL.strip().lower()
+
         if len(ADMIN_PASSWORD.encode("utf-8")) > 72:
             raise ValueError("ADMIN_PASSWORD doit contenir au maximum 72 octets")
 
-        email = ADMIN_EMAIL.strip().lower()
         existing_admin = await users.find_one({"email": email})
-
         if not existing_admin:
             await users.insert_one(
                 {
@@ -54,6 +61,33 @@ app.include_router(auth.router)
 app.include_router(user_routes.router)
 app.include_router(sessions.router)
 app.include_router(admin.router)
+
+
+@app.middleware("http")
+async def refresh_session_cookie(request: Request, call_next):
+    response = await call_next(request)
+
+    # Login sets a new cookie; logout deliberately clears it.
+    excluded_paths = {"/api/auth/login", "/api/auth/logout"}
+    token = request.cookies.get(COOKIE_NAME)
+
+    if (
+        token
+        and request.url.path.startswith("/api/")
+        and request.url.path not in excluded_paths
+        and response.status_code < 400
+    ):
+        response.set_cookie(
+            key=COOKIE_NAME,
+            value=token,
+            httponly=True,
+            secure=COOKIE_SECURE,
+            samesite="lax",
+            max_age=SESSION_TTL,
+            path="/",
+        )
+
+    return response
 
 
 @app.get("/", include_in_schema=False)
