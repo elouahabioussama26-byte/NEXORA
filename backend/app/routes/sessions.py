@@ -46,7 +46,10 @@ async def delete_user_sessions(user_id: str, request: Request):
     admin_user = await current_user(request, ["admin"])
 
     if not ObjectId.is_valid(user_id):
-        raise HTTPException(status_code=400, detail="Identifiant utilisateur invalide")
+        raise HTTPException(
+            status_code=400,
+            detail="Identifiant utilisateur invalide",
+        )
 
     if user_id == str(admin_user["_id"]):
         raise HTTPException(
