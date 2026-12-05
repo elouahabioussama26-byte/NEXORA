@@ -2329,3 +2329,43 @@ tbody tr:hover { background: #fbfdff; }
   }
 }
 
+/* Keep the per-user bulk revoke action once in the sessions toolbar. */
+.sessions-bulk-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 auto;
+  padding-left: 12px;
+  border-left: 1px solid var(--line);
+}
+
+.sessions-bulk-select {
+  min-width: 230px;
+  max-width: 290px;
+}
+
+.sessions-bulk-controls .btn {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.sessions-bulk-controls .btn:disabled {
+  opacity: .5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 767px) {
+  .sessions-bulk-controls {
+    width: 100%;
+    flex: 1 1 100%;
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .sessions-bulk-select {
+    min-width: 0;
+    max-width: none;
+    flex: 1 1 auto;
+  }
+}
+
