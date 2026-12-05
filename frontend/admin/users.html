@@ -35,78 +35,25 @@
         </div>
       </div>
 
-      <section class="panel users-workspace">
+      <div class="users-tabs" role="tablist" aria-label="Sections de gestion des utilisateurs">
+        <button class="users-tab is-active" id="tab-users-list" type="button" role="tab"
+                aria-selected="true" aria-controls="users-list-panel" data-users-tab="users-list-panel">
+          Liste des utilisateurs
+        </button>
+        <button class="users-tab" id="tab-user-form" type="button" role="tab"
+                aria-selected="false" aria-controls="user-form-panel" data-users-tab="user-form-panel">
+          Formulaire utilisateur
+        </button>
+        <button class="users-tab" id="tab-departments" type="button" role="tab"
+                aria-selected="false" aria-controls="departments-panel" data-users-tab="departments-panel">
+          Départements
+        </button>
+      </div>
+
+      <section class="panel users-table-panel users-tab-panel" id="users-list-panel"
+               role="tabpanel" aria-labelledby="tab-users-list">
         <div class="panel-heading">
-          <h2>Formulaires</h2>
-        </div>
-
-        <div class="form-block">
-          <h3 id="user-form-title">Créer un utilisateur</h3>
-          <form id="user-form">
-            <input id="user-id" type="hidden">
-            <div class="form-grid">
-              <div class="form-row">
-                <label for="user-name">Nom complet</label>
-                <input class="field" id="user-name" required minlength="2" maxlength="100">
-              </div>
-              <div class="form-row">
-                <label for="user-email">Adresse e-mail</label>
-                <input class="field" id="user-email" type="email" required>
-              </div>
-              <div class="form-row" id="user-password-row">
-                <label for="user-password">Mot de passe initial</label>
-                <input class="field" id="user-password" type="password" minlength="8" maxlength="72" required>
-              </div>
-              <div class="form-row">
-                <label for="user-role">Rôle</label>
-                <select class="field" id="user-role">
-                  <option value="it">IT</option>
-                  <option value="rh">RH</option>
-                </select>
-              </div>
-              <div class="form-row">
-                <label for="user-department">Département de l'utilisateur</label>
-                <select class="field" id="user-department">
-                  <option value="">Aucun département</option>
-                </select>
-              </div>
-            </div>
-            <div class="form-actions">
-              <button class="btn" id="save-user" type="submit">Créer l'utilisateur</button>
-              <button class="btn btn-light" id="user-cancel" type="button">Réinitialiser</button>
-            </div>
-            <div id="user-message" class="message" role="status"></div>
-          </form>
-        </div>
-
-        <div class="form-block department-form-block">
-          <h3>Créer un département</h3>
-          <p class="muted form-help">
-            Ajoutez ici un nouveau département. La sélection du département d'un utilisateur
-            se fait dans le formulaire ci-dessus.
-          </p>
-          <form id="department-form">
-            <div class="form-grid">
-              <div class="form-row">
-                <label for="department-name">Nom du nouveau département</label>
-                <input class="field" id="department-name" required minlength="2" maxlength="80">
-              </div>
-              <div class="form-row">
-                <label for="department-description">Description</label>
-                <input class="field" id="department-description" maxlength="300">
-              </div>
-            </div>
-            <div class="form-actions">
-              <button class="btn btn-light" type="submit">Ajouter le département</button>
-            </div>
-            <div id="department-message" class="message" role="status"></div>
-          </form>
-        </div>
-      </section>
-
-      <section class="panel users-table-panel">
-        <div class="panel-heading">
-          <h2>Tableau des utilisateurs</h2>
+          <h2>Liste des utilisateurs</h2>
           <input class="field" id="user-search" placeholder="Rechercher nom ou e-mail" aria-label="Rechercher un utilisateur">
         </div>
         <div class="table-wrap">
@@ -117,6 +64,78 @@
             <tbody id="users-body"></tbody>
           </table>
         </div>
+      </section>
+
+      <section class="panel users-workspace users-tab-panel" id="user-form-panel"
+               role="tabpanel" aria-labelledby="tab-user-form" hidden>
+        <div class="panel-heading">
+          <h2 id="user-form-title">Créer un utilisateur</h2>
+        </div>
+
+        <form id="user-form">
+          <input id="user-id" type="hidden">
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="user-name">Nom complet</label>
+              <input class="field" id="user-name" required minlength="2" maxlength="100">
+            </div>
+            <div class="form-row">
+              <label for="user-email">Adresse e-mail</label>
+              <input class="field" id="user-email" type="email" required>
+            </div>
+            <div class="form-row" id="user-password-row">
+              <label for="user-password">Mot de passe initial</label>
+              <input class="field" id="user-password" type="password" minlength="8" maxlength="72" required>
+            </div>
+            <div class="form-row">
+              <label for="user-role">Rôle d'accès</label>
+              <select class="field" id="user-role">
+                <option value="it">IT</option>
+                <option value="rh">RH</option>
+              </select>
+              <small class="field-help">Détermine les droits et le tableau de bord accessibles à l'utilisateur.</small>
+            </div>
+            <div class="form-row">
+              <label for="user-department">Département de rattachement</label>
+              <select class="field" id="user-department">
+                <option value="">Aucun département</option>
+              </select>
+              <small class="field-help">Indique le département dans lequel l'employé travaille.</small>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn" id="save-user" type="submit">Créer l'utilisateur</button>
+            <button class="btn btn-light" id="user-cancel" type="button">Réinitialiser</button>
+          </div>
+          <div id="user-message" class="message" role="status"></div>
+        </form>
+      </section>
+
+      <section class="panel users-tab-panel" id="departments-panel"
+               role="tabpanel" aria-labelledby="tab-departments" hidden>
+        <div class="panel-heading">
+          <h2>Créer un département</h2>
+        </div>
+        <p class="muted form-help">
+          Ajoutez un nouveau département. Vous pourrez ensuite l'affecter à un employé
+          depuis le formulaire utilisateur.
+        </p>
+        <form id="department-form">
+          <div class="form-grid">
+            <div class="form-row">
+              <label for="department-name">Nom du nouveau département</label>
+              <input class="field" id="department-name" required minlength="2" maxlength="80">
+            </div>
+            <div class="form-row">
+              <label for="department-description">Description</label>
+              <input class="field" id="department-description" maxlength="300">
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn" type="submit">Ajouter le département</button>
+          </div>
+          <div id="department-message" class="message" role="status"></div>
+        </form>
       </section>
     </main>
   </div>
