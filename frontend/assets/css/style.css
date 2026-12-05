@@ -2187,3 +2187,145 @@ tbody tr:hover { background: #fbfdff; }
     width: 98px;
   }
 }
+
+/* Login appbar help link and lightweight user guide page. */
+.login-page .appbar-help-button,
+.guide-page .appbar-help-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, .42);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, .13);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 750;
+  line-height: 1;
+  white-space: nowrap;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+
+.login-page .appbar-help-button:hover,
+.guide-page .appbar-help-button:hover {
+  border-color: rgba(255, 255, 255, .7);
+  background: rgba(255, 255, 255, .23);
+  transform: translateY(-1px);
+}
+
+.login-page .appbar-help-button:focus-visible,
+.guide-page .appbar-help-button:focus-visible {
+  outline: 3px solid #bbf7d0;
+  outline-offset: 3px;
+}
+
+.guide-page {
+  min-height: 100vh;
+  background: var(--background);
+}
+
+.guide-main {
+  width: min(980px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: 42px 0 60px;
+}
+
+.guide-intro {
+  margin-bottom: 24px;
+}
+
+.guide-intro h1 {
+  margin: 0 0 8px;
+  color: var(--text);
+  font-size: clamp(25px, 4vw, 32px);
+  line-height: 1.2;
+}
+
+.guide-intro p {
+  max-width: 720px;
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+.guide-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.guide-card {
+  padding: 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  box-shadow: 0 3px 12px #1d35570a;
+}
+
+.guide-card h2 {
+  margin: 0 0 10px;
+  color: var(--text);
+  font-size: 16px;
+}
+
+.guide-card p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+.guide-card ul,
+.guide-card ol {
+  margin: 0;
+  padding-left: 20px;
+  color: var(--muted);
+  line-height: 1.8;
+}
+
+.guide-card li + li {
+  margin-top: 4px;
+}
+
+.guide-card-wide {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 760px) {
+  .login-page .appbar-help-button,
+  .guide-page .appbar-help-button {
+    min-height: 36px;
+    gap: 7px;
+    padding: 0 10px;
+    font-size: 10px;
+  }
+
+  .login-page .appbar-help-button svg,
+  .guide-page .appbar-help-button svg {
+    width: 15px;
+    height: 15px;
+  }
+
+  .guide-main {
+    padding-top: 28px;
+  }
+
+  .guide-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .guide-card-wide {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 360px) {
+  .login-page .appbar-help-button,
+  .guide-page .appbar-help-button {
+    gap: 5px;
+    padding: 0 7px;
+    font-size: 9px;
+  }
+}
+
