@@ -97,10 +97,6 @@ async function currentUser() {
     }
 
     if ($("#current-role")) $("#current-role").textContent = user.role.toUpperCase();
-    if ($("#avatar")) {
-      const names = (user.nom || "N").trim().split(/\s+/);
-      $("#avatar").textContent = names.slice(0, 2).map((part) => part[0]).join("").toUpperCase();
-    }
   } catch {
     window.location.replace("/login.html");
   }
