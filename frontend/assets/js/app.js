@@ -111,7 +111,7 @@ async function currentUser() {
     if (initialsElement) {
       const displayName = (user.nom || user.email || "NX").trim();
       initialsElement.textContent = displayName
-        .split(/\\s+/)
+        .split(/\s+/)
         .slice(0, 2)
         .map((part) => part.charAt(0))
         .join("")
