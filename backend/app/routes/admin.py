@@ -1,5 +1,6 @@
 from datetime import datetime, timezone
 
+from bson import ObjectId
 from fastapi import APIRouter, HTTPException, Request
 from pymongo.errors import DuplicateKeyError
 
@@ -33,6 +34,7 @@ async def get_logs(request: Request):
     async for item in login_history.find().sort("date", -1).limit(100):
         rows.append(
             {
+                "id": str(item["_id"]),
                 "email": item.get("email", ""),
                 "ip": item.get("ip", ""),
                 "succes": item.get("succes", False),
@@ -42,6 +44,30 @@ async def get_logs(request: Request):
         )
 
     return {"logs": rows}
+
+
+@router.delete("/logs/{log_id}")
+async def delete_log(log_id: str, request: Request):
+    await current_user(request, ["admin"])
+
+    if not ObjectId.is_valid(log_id):
+        raise HTTPException(status_code=400, detail="Identifiant de log invalide")
+
+    result = await login_history.delete_one({"_id": ObjectId(log_id)})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Log introuvable")
+
+    return {"message": "Log supprimé", "deleted_count": result.deleted_count}
+
+
+@router.delete("/logs")
+async def delete_all_logs(request: Request):
+    await current_user(request, ["admin"])
+    result = await login_history.delete_many({})
+    return {
+        "message": "Historique des connexions supprimé",
+        "deleted_count": result.deleted_count,
+    }
 
 
 @router.get("/health")
