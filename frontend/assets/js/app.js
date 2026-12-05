@@ -539,28 +539,6 @@ async function deleteAllLogs() {
   }
 }
 
-async function loadIT() {
-  const servicesBody = $("#services-body");
-  if (!servicesBody) return;
-
-  try {
-    const data = await request("/admin/health");
-    servicesBody.innerHTML = data.services.map((service) => "<tr>"
-      + "<td>" + escapeHtml(service.name) + "</td>"
-      + '<td><span class="status-dot ' + (service.status === "OK" ? "" : "bad") + '"></span>'
-      + escapeHtml(service.status) + "</td>"
-      + "</tr>").join("");
-
-    $("#it-logs-body").innerHTML = data.logs.map((log) => "<tr>"
-      + "<td>" + escapeHtml(log.email) + "</td>"
-      + "<td>" + (log.succes ? "Connexion réussie" : "Connexion échouée") + "</td>"
-      + "<td>" + formatDate(log.date) + "</td>"
-      + "</tr>").join("") || '<tr><td class="empty" colspan="3">Aucun événement récent.</td></tr>';
-  } catch (error) {
-    servicesBody.innerHTML = '<tr><td class="empty" colspan="2">' + escapeHtml(error.message) + "</td></tr>";
-  }
-}
-
 document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-logout]").forEach((button) => {
     button.addEventListener("click", logout);
