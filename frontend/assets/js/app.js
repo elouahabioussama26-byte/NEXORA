@@ -253,7 +253,8 @@ async function loadUsers() {
         : '<div class="toolbar">'
           + '<button class="btn btn-light" data-edit="' + escapeHtml(user.id) + '">Modifier</button>'
           + '<button class="btn ' + actionClass + '" data-toggle-user="' + escapeHtml(user.id) + '">'
-          + action + "</button></div>";
+          + action + "</button>"
+          + '<button class="btn btn-danger" type="button" data-delete-user="' + escapeHtml(user.id) + '">Supprimer</button></div>";
       const departmentLabel = user.departement_nom
         ? '<span class="department-chip">' + escapeHtml(user.departement_nom) + "</span>"
         : '<span class="department-chip department-chip-empty">Non affecté</span>';
@@ -283,6 +284,10 @@ async function loadUsers() {
 
     body.querySelectorAll("[data-toggle-user]").forEach((button) => {
       button.addEventListener("click", () => toggleUser(button.dataset.toggleUser));
+    });
+
+    body.querySelectorAll("[data-delete-user]").forEach((button) => {
+      button.addEventListener("click", () => deleteUser(button.dataset.deleteUser, button));
     });
 
     filterTable("#user-search", "#users-body");
@@ -388,6 +393,32 @@ async function toggleUser(userId) {
     await loadUsers();
   } catch (error) {
     window.alert(error.message);
+  }
+}
+
+async function deleteUser(userId, button) {
+  const user = usersCache.find((item) => item.id === userId);
+  if (!user) return;
+
+  const confirmation = "Supprimer définitivement le compte de " + user.nom
+    + " ? Ses données de compte seront retirées de MongoDB et toutes ses sessions seront révoquées. Cette action est irréversible.";
+  if (!window.confirm(confirmation)) return;
+
+  button.disabled = true;
+  try {
+    const result = await request("/users/" + encodeURIComponent(userId), {
+      method: "DELETE",
+    });
+    const revokedCount = Number(result.revoked_sessions) || 0;
+    showMessage(
+      $("#users-message"),
+      "Compte supprimé de la base de données. " + revokedCount + " session(s) révoquée(s).",
+      true
+    );
+    await loadUsers();
+  } catch (error) {
+    showMessage($("#users-message"), error.message);
+    button.disabled = false;
   }
 }
 
