@@ -56,7 +56,8 @@ async def test_bulk_revocation_only_affects_the_selected_user():
         revoked_count = await revoke_user_sessions(str(target_user["_id"]))
 
         assert revoked_count == 2
-        assert all(await get_session(token) is None for token in target_tokens)
+        target_sessions = [await get_session(token) for token in target_tokens]
+        assert all(session is None for session in target_sessions)
         assert await get_session(other_token) is not None
     finally:
         for token in target_tokens + [other_token]:
