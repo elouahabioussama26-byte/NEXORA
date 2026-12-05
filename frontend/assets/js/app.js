@@ -254,7 +254,7 @@ async function loadUsers() {
           + '<button class="btn btn-light" data-edit="' + escapeHtml(user.id) + '">Modifier</button>'
           + '<button class="btn ' + actionClass + '" data-toggle-user="' + escapeHtml(user.id) + '">'
           + action + "</button>"
-          + '<button class="btn btn-danger" type="button" data-delete-user="' + escapeHtml(user.id) + '">Supprimer</button></div>";
+          + '<button class="btn btn-danger" type="button" data-delete-user="' + escapeHtml(user.id) + '">Supprimer</button></div>';
       const departmentLabel = user.departement_nom
         ? '<span class="department-chip">' + escapeHtml(user.departement_nom) + "</span>"
         : '<span class="department-chip department-chip-empty">Non affecté</span>';
