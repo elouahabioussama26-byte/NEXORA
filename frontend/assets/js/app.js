@@ -229,7 +229,11 @@ async function loadUsers() {
       request("/admin/departments"),
     ]);
 
-    usersCache = userData.users;
+    usersCache = [...userData.users].sort((first, second) => {
+      const firstIsAdmin = first.role === "admin" ? 0 : 1;
+      const secondIsAdmin = second.role === "admin" ? 0 : 1;
+      return firstIsAdmin - secondIsAdmin || first.nom.localeCompare(second.nom, "fr");
+    });
     const departmentSelect = $("#user-department");
     if (departmentSelect) {
       departmentSelect.innerHTML = '<option value="">Aucun département</option>'
@@ -241,19 +245,25 @@ async function loadUsers() {
     }
 
     body.innerHTML = usersCache.map((user) => {
+      const isAdminAccount = user.role === "admin";
       const action = user.statut === "actif" ? "Désactiver" : "Réactiver";
       const actionClass = user.statut === "actif" ? "btn-light" : "btn";
-      return "<tr>"
+      const actions = isAdminAccount
+        ? '<span class="admin-account-label">Compte protégé</span>'
+        : '<div class="toolbar">'
+          + '<button class="btn btn-light" data-edit="' + escapeHtml(user.id) + '">Modifier</button>'
+          + '<button class="btn ' + actionClass + '" data-toggle-user="' + escapeHtml(user.id) + '">'
+          + action + "</button></div>";
+
+      return "<tr" + (isAdminAccount ? ' class="admin-user-row"' : "") + ">"
         + "<td>" + escapeHtml(user.nom) + "</td>"
         + "<td>" + escapeHtml(user.departement_nom || "—") + "</td>"
         + "<td>" + escapeHtml(user.email) + "</td>"
-        + "<td>" + escapeHtml(user.role.toUpperCase()) + "</td>"
+        + '<td><span class="badge ' + (isAdminAccount ? "badge-admin" : "badge-role") + '">'
+        + escapeHtml(user.role.toUpperCase()) + "</span></td>"
         + '<td><span class="badge ' + (user.statut === "actif" ? "" : "badge-off") + '">'
         + escapeHtml(user.statut) + "</span></td>"
-        + '<td><div class="toolbar">'
-        + '<button class="btn btn-light" data-edit="' + escapeHtml(user.id) + '">Modifier</button>'
-        + '<button class="btn ' + actionClass + '" data-toggle-user="' + escapeHtml(user.id) + '">'
-        + action + "</button></div></td>"
+        + "<td>" + actions + "</td>"
         + "</tr>";
     }).join("") || '<tr><td class="empty" colspan="6">Aucun utilisateur.</td></tr>';
 
