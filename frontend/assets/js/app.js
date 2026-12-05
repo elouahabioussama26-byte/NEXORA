@@ -340,9 +340,50 @@ async function loadLogs() {
       + "<td>" + (log.succes ? '<span class="badge">Réussie</span>' : '<span class="badge badge-off">Échouée</span>') + "</td>"
       + "<td>" + escapeHtml(log.raison) + "</td>"
       + "<td>" + formatDate(log.date) + "</td>"
-      + "</tr>").join("") || '<tr><td class="empty" colspan="5">Aucun historique.</td></tr>';
+      + '<td><button class="btn btn-danger" type="button" data-delete-log="' + escapeHtml(log.id) + '">Supprimer</button></td>'
+      + "</tr>").join("") || '<tr><td class="empty" colspan="6">Aucun historique.</td></tr>';
+
+    const deleteAllButton = $("#delete-all-logs");
+    if (deleteAllButton) deleteAllButton.disabled = data.logs.length === 0;
+
+    body.querySelectorAll("[data-delete-log]").forEach((button) => {
+      button.addEventListener("click", () => deleteLog(button.dataset.deleteLog));
+    });
   } catch (error) {
-    body.innerHTML = '<tr><td class="empty" colspan="5">' + escapeHtml(error.message) + "</td></tr>";
+    body.innerHTML = '<tr><td class="empty" colspan="6">' + escapeHtml(error.message) + "</td></tr>";
+    showMessage($("#logs-message"), error.message);
+  }
+}
+
+async function deleteLog(logId) {
+  if (!window.confirm("Supprimer définitivement ce log de connexion ?")) return;
+
+  try {
+    await request("/admin/logs/" + encodeURIComponent(logId), { method: "DELETE" });
+    showMessage($("#logs-message"), "Log supprimé.", true);
+    await loadLogs();
+  } catch (error) {
+    showMessage($("#logs-message"), error.message);
+  }
+}
+
+async function deleteAllLogs() {
+  if (!window.confirm("Supprimer définitivement tout l'historique des connexions ? Cette action est irréversible.")) return;
+
+  const button = $("#delete-all-logs");
+  if (button) button.disabled = true;
+
+  try {
+    const result = await request("/admin/logs", { method: "DELETE" });
+    showMessage(
+      $("#logs-message"),
+      result.deleted_count + " log(s) supprimé(s).",
+      true
+    );
+    await loadLogs();
+  } catch (error) {
+    showMessage($("#logs-message"), error.message);
+    if (button) button.disabled = false;
   }
 }
 
@@ -399,6 +440,8 @@ document.addEventListener("DOMContentLoaded", () => {
   if ($("#user-form")) $("#user-form").addEventListener("submit", saveUser);
   if ($("#user-cancel")) $("#user-cancel").addEventListener("click", resetUserForm);
   if ($("#department-form")) $("#department-form").addEventListener("submit", saveDepartment);
+  if ($("#refresh-logs")) $("#refresh-logs").addEventListener("click", loadLogs);
+  if ($("#delete-all-logs")) $("#delete-all-logs").addEventListener("click", deleteAllLogs);
   if ($("#session-search")) $("#session-search").addEventListener("input", () => filterTable("#session-search", "#sessions-body"));
   if ($("#user-search")) $("#user-search").addEventListener("input", () => filterTable("#user-search", "#users-body"));
 });
