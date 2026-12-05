@@ -2031,3 +2031,159 @@ tbody tr:hover { background: #fbfdff; }
     padding: 0 12px;
   }
 }
+
+
+/* --------------------------------------------------------------------------
+   Login appbar, larger unclipped brand, and non-overlapping IT/RH title area.
+   -------------------------------------------------------------------------- */
+
+/* Slightly larger logo, fully contained in the green appbar. */
+.appbar-enterprise .brand {
+  width: 142px;
+  height: 60px;
+  flex: 0 0 142px;
+  overflow: visible;
+}
+
+.appbar-enterprise .brand img {
+  width: 138px;
+  height: 56px;
+  max-width: 100%;
+  object-fit: contain;
+  object-position: left center;
+}
+
+/* Login uses the same green company header as the authenticated workspaces. */
+.login-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--background);
+}
+
+.login-page .appbar-enterprise {
+  position: relative;
+  top: auto;
+  z-index: 30;
+}
+
+.login-page .login-main {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 36px 18px;
+}
+
+.login-page .form-card {
+  margin: 0;
+}
+
+/* Desktop IT/RH: title panel is outside the scroll container.
+   Only the workspace below it can scroll, so rows/cards never pass behind it. */
+@media (min-width: 761px) {
+  body[data-role="it"] .workspace-content,
+  body[data-role="rh"] .workspace-content {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    overflow: hidden;
+    padding: 24px 30px 0;
+  }
+
+  body[data-role="it"] .developer-hero,
+  body[data-role="rh"] .hr-hero {
+    position: relative;
+    top: auto;
+    z-index: 1;
+    width: 100%;
+    flex: 0 0 auto;
+    margin-top: 0;
+    isolation: auto;
+    box-shadow: 0 5px 16px rgba(24, 43, 72, .08);
+  }
+
+  body[data-role="it"] .workspace-scroll,
+  body[data-role="rh"] .workspace-scroll {
+    display: block;
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding: 0 12px 38px 0;
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent;
+  }
+
+  body[data-role="it"] .workspace-scroll::-webkit-scrollbar,
+  body[data-role="rh"] .workspace-scroll::-webkit-scrollbar {
+    width: 8px;
+  }
+
+  body[data-role="it"] .workspace-scroll::-webkit-scrollbar-thumb,
+  body[data-role="rh"] .workspace-scroll::-webkit-scrollbar-thumb {
+    border: 2px solid transparent;
+    border-radius: 99px;
+    background: #cbd5e1;
+    background-clip: content-box;
+  }
+}
+
+/* Mobile: normal document scroll; title and content flow naturally. */
+@media (max-width: 760px) {
+  .appbar-enterprise .brand {
+    width: 108px;
+    height: 48px;
+    flex-basis: 108px;
+  }
+
+  .appbar-enterprise .brand img {
+    width: 106px;
+    height: 46px;
+  }
+
+  .login-page .login-main {
+    padding: 24px 14px;
+  }
+
+  .login-page .form-card {
+    width: min(440px, 100%);
+  }
+
+  body[data-role="it"] .workspace-content,
+  body[data-role="rh"] .workspace-content {
+    display: block;
+    height: auto;
+    overflow: visible;
+    padding: 18px 13px 30px;
+  }
+
+  body[data-role="it"] .developer-hero,
+  body[data-role="rh"] .hr-hero {
+    position: static;
+    top: auto;
+    box-shadow: none;
+  }
+
+  body[data-role="it"] .workspace-scroll,
+  body[data-role="rh"] .workspace-scroll {
+    display: contents;
+    overflow: visible;
+    padding: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .appbar-enterprise .brand {
+    width: 100px;
+    flex-basis: 100px;
+  }
+
+  .appbar-enterprise .brand img {
+    width: 98px;
+  }
+}
