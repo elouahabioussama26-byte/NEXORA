@@ -36,10 +36,18 @@
       </div>
 
       <section class="panel">
+        <div class="toolbar logs-toolbar">
+          <button class="btn btn-light" id="refresh-logs" type="button">Actualiser</button>
+          <button class="btn btn-danger" id="delete-all-logs" type="button">Supprimer tous les logs</button>
+        </div>
+        <div id="logs-message" class="message" role="status"></div>
         <div class="table-wrap">
           <table>
             <thead>
-              <tr><th>Email</th><th>Adresse IP</th><th>Résultat</th><th>Raison</th><th>Date</th></tr>
+              <tr>
+                <th>Email</th><th>Adresse IP</th><th>Résultat</th>
+                <th>Raison</th><th>Date</th><th>Action</th>
+              </tr>
             </thead>
             <tbody id="logs-body"></tbody>
           </table>
