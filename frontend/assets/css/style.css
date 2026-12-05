@@ -1628,31 +1628,25 @@ tbody tr:hover { background: #fbfdff; }
 }
 
 
-/* --------------------------------------------------------------------------
-   NEXORA UI refinement — stable appbar, independent workspace scrolling,
-   and polished IT / RH surfaces.
-   -------------------------------------------------------------------------- */
-
-/* A predictable appbar grid prevents logo, identity and actions from
-   competing for width or stretching each other. */
+/* Appbar-only layout correction.
+   Keep the previous workspace styling unchanged. */
 .appbar-enterprise {
   width: 100%;
-  height: 70px;
-  min-height: 70px;
-  flex: 0 0 70px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  height: 72px;
+  min-height: 72px;
+  padding: 0 clamp(14px, 2.5vw, 30px);
+  display: flex;
   align-items: center;
-  gap: 20px;
-  padding: 0 clamp(18px, 2.5vw, 34px);
-  overflow: visible;
+  justify-content: space-between;
+  gap: clamp(12px, 2vw, 20px);
   box-sizing: border-box;
 }
 
 .appbar-enterprise .appbar-brand-group {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 13px;
+  flex: 0 1 auto;
   min-width: 0;
   height: 100%;
 }
@@ -1661,28 +1655,25 @@ tbody tr:hover { background: #fbfdff; }
   display: flex;
   align-items: center;
   justify-content: flex-start;
-  width: 104px;
+  width: 112px;
   height: 48px;
-  flex: 0 0 104px;
+  flex: 0 0 112px;
   overflow: hidden;
 }
 
 .appbar-enterprise .brand img {
   display: block;
-  width: 104px;
-  height: 42px;
+  width: 112px;
+  height: 44px;
   max-width: 100%;
   object-fit: contain;
   object-position: left center;
-  background: transparent;
-  border: 0;
-  border-radius: 0;
-  box-shadow: none;
 }
 
 .appbar-enterprise .appbar-brand-divider {
-  flex: 0 0 1px;
+  width: 1px;
   height: 30px;
+  flex: 0 0 1px;
 }
 
 .appbar-enterprise .appbar-product-copy {
@@ -1692,6 +1683,7 @@ tbody tr:hover { background: #fbfdff; }
 
 .appbar-enterprise .appbar-product-copy strong,
 .appbar-enterprise .appbar-product-copy span {
+  display: block;
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -1700,23 +1692,35 @@ tbody tr:hover { background: #fbfdff; }
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: clamp(9px, 1.25vw, 17px);
-  min-width: 0;
+  gap: clamp(8px, 1.2vw, 16px);
   flex: 0 0 auto;
+  min-width: 0;
 }
 
 .appbar-enterprise .appbar-security {
   flex: 0 0 auto;
-  padding: 7px 10px;
+  white-space: nowrap;
 }
 
 .appbar-enterprise .appbar-identity {
+  display: flex;
+  align-items: center;
+  gap: 9px;
   flex: 0 1 auto;
   min-width: 0;
 }
 
+.appbar-enterprise .appbar-avatar {
+  width: 37px;
+  height: 37px;
+  flex: 0 0 37px;
+}
+
 .appbar-enterprise .appbar-user-copy {
-  max-width: 180px;
+  width: 150px;
+  min-width: 0;
+  flex: 0 1 150px;
+  overflow: hidden;
 }
 
 .appbar-enterprise .appbar-user-copy strong {
@@ -1724,295 +1728,36 @@ tbody tr:hover { background: #fbfdff; }
   max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .appbar-enterprise .appbar-logout {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-height: 38px;
   flex: 0 0 auto;
   white-space: nowrap;
 }
 
-/* Admin pages use the same exact header height as the application shell. */
-@media (min-width: 768px) {
-  body[data-role="admin"] .layout {
-    height: calc(100vh - 70px);
+@media (max-width: 1050px) {
+  .appbar-enterprise .appbar-security {
+    display: none;
+  }
+
+  .appbar-enterprise .appbar-user-copy {
+    width: 125px;
+    flex-basis: 125px;
   }
 }
 
-/* Desktop / laptop: the sidebar has its own fixed viewport column.
-   Only the main workspace scrolls vertically. */
-@media (min-width: 761px) {
-  body[data-role="it"],
-  body[data-role="rh"] {
-    width: 100%;
-    height: 100vh;
-    min-height: 0;
-    overflow: hidden;
-  }
-
-  body[data-role="it"] .workspace-layout,
-  body[data-role="rh"] .workspace-layout {
-    display: flex;
-    width: 100%;
-    height: calc(100vh - 70px);
-    min-height: 0;
-    overflow: hidden;
-    align-items: stretch;
-  }
-
-  body[data-role="it"] .workspace-sidebar,
-  body[data-role="rh"] .workspace-sidebar {
-    position: relative;
-    top: auto;
-    left: auto;
-    width: 244px;
-    min-width: 244px;
-    max-width: 244px;
-    height: 100%;
-    min-height: 0;
-    flex: 0 0 244px;
-    align-self: stretch;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-gutter: stable;
-  }
-
-  body[data-role="it"] .workspace-content,
-  body[data-role="rh"] .workspace-content {
-    width: auto;
-    max-width: none;
-    height: 100%;
-    min-width: 0;
-    min-height: 0;
-    flex: 1 1 auto;
-    margin: 0;
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    scrollbar-gutter: stable;
-    padding: 30px clamp(24px, 3vw, 46px) 42px;
-  }
-}
-
-/* Refined visual hierarchy for department workspaces. */
-body[data-role="it"],
-body[data-role="rh"] {
-  background: #f3f6fb;
-}
-
-.workspace-sidebar {
-  background: #fff;
-  box-shadow: 5px 0 20px rgba(23, 43, 77, .025);
-}
-
-.workspace-sidebar .nav-link {
-  position: relative;
-  border: 1px solid transparent;
-  transition: background .18s ease, color .18s ease, border-color .18s ease,
-    transform .18s ease;
-}
-
-.workspace-sidebar .nav-link:hover {
-  transform: translateX(2px);
-  background: #f5f8fe;
-  color: #2457a6;
-}
-
-.workspace-sidebar .nav-link.active {
-  border-color: #dbe7fa;
-  background: linear-gradient(100deg, #edf4ff, #f7faff);
-  color: #2056a5;
-  box-shadow: inset 3px 0 0 #3776d2;
-}
-
-.workspace-content {
-  scroll-behavior: smooth;
-}
-
-.workspace-content .workspace-panel,
-.workspace-content .dev-metric,
-.workspace-content .hr-summary-card {
-  box-shadow: 0 5px 18px rgba(27, 48, 79, .045);
-  transition: border-color .18s ease, box-shadow .18s ease,
-    transform .18s ease;
-}
-
-.workspace-content .workspace-panel:hover,
-.workspace-content .hr-summary-card:hover {
-  border-color: #d8e2f0;
-  box-shadow: 0 9px 24px rgba(27, 48, 79, .075);
-}
-
-.workspace-content .workspace-panel-heading {
-  padding-bottom: 13px;
-  border-bottom: 1px solid #eef1f6;
-}
-
-.dev-metric {
-  position: relative;
-  overflow: hidden;
-}
-
-.dev-metric::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 3px;
-  background: linear-gradient(90deg, #4e83d4, #a9c5ee);
-}
-
-.dev-metric:nth-child(2)::before {
-  background: linear-gradient(90deg, #6c65c7, #c4bdf5);
-}
-
-.dev-metric:nth-child(3)::before {
-  background: linear-gradient(90deg, #269c86, #a5dfd2);
-}
-
-.dev-metric:nth-child(4)::before {
-  background: linear-gradient(90deg, #d39a43, #f1d6a8);
-}
-
-.repo-card {
-  background: linear-gradient(145deg, #fff, #fbfcff);
-}
-
-.repo-card-head .repo-symbol {
-  border: 1px solid #e1eafb;
-}
-
-.workspace-content .dev-table {
-  min-width: 620px;
-}
-
-.workspace-content .dev-table thead th {
-  border-bottom: 1px solid #e6ebf2;
-}
-
-.workspace-content .dev-table tbody tr {
-  transition: background .15s ease;
-}
-
-.workspace-content .dev-table tbody tr:hover {
-  background: #f7faff;
-}
-
-.hr-hero {
-  position: relative;
-  overflow: hidden;
-  border-color: #e5eaf3;
-  background:
-    radial-gradient(circle at 90% 12%, rgba(133, 112, 201, .12), transparent 26%),
-    linear-gradient(115deg, #fff 0%, #f8f8ff 100%);
-  box-shadow: 0 7px 22px rgba(36, 39, 81, .045);
-}
-
-.hr-hero::after {
-  content: "";
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  width: 34%;
-  height: 3px;
-  background: linear-gradient(90deg, transparent, #9b8acb);
-}
-
-.hr-summary-card {
-  position: relative;
-  overflow: hidden;
-}
-
-.hr-summary-card::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 3px;
-  background: #7b6bb5;
-}
-
-.hr-summary-card:nth-child(2)::before {
-  background: #2b9b72;
-}
-
-.hr-summary-card:nth-child(3)::before {
-  background: #4b82c9;
-}
-
-.hr-jobs-panel {
-  border-color: #e4e9f1;
-}
-
-.hr-jobs-panel .table-wrap {
-  max-width: 100%;
-  overflow-x: auto;
-  border: 1px solid #edf0f5;
-  border-radius: 11px;
-}
-
-.hr-jobs-panel .dev-table {
-  min-width: 760px;
-}
-
-.hr-jobs-panel .dev-table thead th {
-  background: #f7f9fc;
-}
-
-.hr-jobs-panel .job-row td {
-  padding-top: 15px;
-  padding-bottom: 15px;
-}
-
-.hr-jobs-panel .job-row:hover {
-  background: #f8faff;
-}
-
-.hr-jobs-filters .field {
-  border-color: #dfe6f0;
-  box-shadow: 0 2px 5px rgba(28, 48, 78, .025);
-}
-
-.hr-jobs-filters .field:focus {
-  border-color: #8da9d7;
-  outline: 3px solid #e9f0fb;
-}
-
-.hr-demo-caption {
-  border-style: dashed;
-}
-
-/* Keep scrollbars visible but quiet on workstations. */
-.workspace-sidebar,
-.workspace-content {
-  scrollbar-width: thin;
-  scrollbar-color: #cbd5e1 transparent;
-}
-
-.workspace-sidebar::-webkit-scrollbar,
-.workspace-content::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-
-.workspace-sidebar::-webkit-scrollbar-thumb,
-.workspace-content::-webkit-scrollbar-thumb {
-  border: 2px solid transparent;
-  border-radius: 99px;
-  background: #cbd5e1;
-  background-clip: content-box;
-}
-
-/* Mobile / tablet: normal document scroll and horizontal section navigation. */
 @media (max-width: 760px) {
   .appbar-enterprise {
-    height: 64px;
-    min-height: 64px;
-    flex-basis: 64px;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 10px;
+    height: 68px;
+    min-height: 68px;
     padding: 0 13px;
+    gap: 8px;
   }
 
   .appbar-enterprise .appbar-brand-group {
@@ -2021,13 +1766,13 @@ body[data-role="rh"] {
 
   .appbar-enterprise .brand {
     width: 88px;
-    height: 40px;
+    height: 42px;
     flex-basis: 88px;
   }
 
   .appbar-enterprise .brand img {
     width: 88px;
-    height: 36px;
+    height: 38px;
   }
 
   .appbar-enterprise .appbar-brand-divider,
@@ -2053,90 +1798,14 @@ body[data-role="rh"] {
   }
 
   .appbar-enterprise .appbar-logout {
-    width: 36px;
+    width: 38px;
     min-height: 36px;
     padding: 0;
     font-size: 0;
   }
 
-  body[data-role="it"],
-  body[data-role="rh"] {
-    height: auto;
-    min-height: 100vh;
-    overflow-x: hidden;
-    overflow-y: auto;
-  }
-
-  body[data-role="it"] .workspace-layout,
-  body[data-role="rh"] .workspace-layout {
-    display: block;
-    width: 100%;
-    height: auto;
-    min-height: calc(100vh - 64px);
-    overflow: visible;
-  }
-
-  body[data-role="it"] .workspace-sidebar,
-  body[data-role="rh"] .workspace-sidebar {
-    position: static;
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    width: 100%;
-    min-width: 0;
-    max-width: none;
-    height: auto;
-    min-height: 0;
-    flex: none;
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 8px 11px;
-    border-right: 0;
-    border-bottom: 1px solid #e4eaf2;
-    box-shadow: 0 3px 10px rgba(27, 48, 79, .025);
-    scrollbar-width: none;
-  }
-
-  body[data-role="it"] .workspace-sidebar::-webkit-scrollbar,
-  body[data-role="rh"] .workspace-sidebar::-webkit-scrollbar {
-    display: none;
-  }
-
-  .workspace-sidebar .side-title,
-  .workspace-sidebar .sidebar-note {
-    display: none;
-  }
-
-  .workspace-sidebar .nav-link {
+  .appbar-enterprise .appbar-logout svg {
     flex: 0 0 auto;
-    min-height: 36px;
-    margin: 0;
-    padding: 8px 11px;
-    font-size: 10px;
-    white-space: nowrap;
-  }
-
-  .workspace-sidebar .nav-link:hover {
-    transform: none;
-  }
-
-  body[data-role="it"] .workspace-content,
-  body[data-role="rh"] .workspace-content {
-    width: 100%;
-    height: auto;
-    min-height: 0;
-    overflow: visible;
-    padding: 18px 13px 30px;
-  }
-
-  .workspace-content .workspace-panel,
-  .workspace-content .hr-summary-card {
-    transform: none;
-  }
-
-  .hr-jobs-panel .table-wrap {
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
   }
 }
 
@@ -2144,11 +1813,13 @@ body[data-role="rh"] {
   .appbar-enterprise .appbar-product-copy {
     display: none;
   }
-}
 
-/* The admin appbar is 70px on mobile too; keep its viewport math aligned. */
-@media (max-width: 767px) {
-  body[data-role="admin"] .layout {
-    min-height: calc(100vh - 64px);
+  .appbar-enterprise .brand {
+    width: 94px;
+    flex-basis: 94px;
+  }
+
+  .appbar-enterprise .brand img {
+    width: 94px;
   }
 }
