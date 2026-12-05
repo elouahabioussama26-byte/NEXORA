@@ -122,11 +122,28 @@ async function loadSessions() {
     const data = await request("/sessions");
     $("#active-count").textContent = data.count;
 
+    const sessionsByUser = new Map();
+    data.sessions.forEach((session) => {
+      const userId = String(session.user_id || "");
+      if (userId) {
+        sessionsByUser.set(userId, (sessionsByUser.get(userId) || 0) + 1);
+      }
+    });
+
     body.innerHTML = data.sessions.map((session) => {
       const created = new Date(session.created_at);
       const duration = Number.isNaN(created.getTime())
         ? "—"
         : Math.max(0, Math.floor((Date.now() - created.getTime()) / 60000)) + " min";
+      const userId = String(session.user_id || "");
+      const userSessionCount = userId ? sessionsByUser.get(userId) || 0 : 0;
+      const bulkAction = userSessionCount > 1
+        ? '<button class="btn btn-danger" data-revoke-user="' + escapeHtml(userId)
+          + '" data-user-name="' + escapeHtml(session.nom)
+          + '" data-session-count="' + userSessionCount
+          + '" title="Révoquer toutes les sessions de cet utilisateur">Tout révoquer ('
+          + userSessionCount + ")</button>"
+        : "";
 
       return "<tr>"
         + "<td>" + escapeHtml(session.nom) + "</td>"
@@ -136,7 +153,10 @@ async function loadSessions() {
         + "<td>" + formatDate(session.last_activity) + "</td>"
         + '<td><span class="badge">Active</span></td>'
         + "<td>" + duration + "</td>"
-        + '<td><button class="btn btn-danger" data-revoke="' + escapeHtml(session.session_ref) + '">Révoquer</button></td>'
+        + '<td><div class="session-actions">'
+        + '<button class="btn btn-danger" data-revoke="' + escapeHtml(session.session_ref) + '">Révoquer</button>'
+        + bulkAction
+        + "</div></td>"
         + "</tr>";
     }).join("") || '<tr><td class="empty" colspan="8">Aucune session active.</td></tr>';
 
@@ -149,6 +169,34 @@ async function loadSessions() {
           await loadSessions();
         } catch (error) {
           window.alert(error.message);
+          button.disabled = false;
+        }
+      });
+    });
+
+    body.querySelectorAll("[data-revoke-user]").forEach((button) => {
+      button.addEventListener("click", async () => {
+        const userName = button.dataset.userName || "cet utilisateur";
+        const sessionCount = Number(button.dataset.sessionCount) || 0;
+        const confirmation = "Révoquer les " + sessionCount + " sessions de "
+          + userName + " ? L'utilisateur sera déconnecté de tous ses appareils.";
+        if (!window.confirm(confirmation)) return;
+
+        button.disabled = true;
+        try {
+          const result = await request(
+            "/sessions/user/" + encodeURIComponent(button.dataset.revokeUser),
+            { method: "DELETE" }
+          );
+          await loadSessions();
+          showMessage(
+            $("#sessions-message"),
+            (result.revoked_count ?? sessionCount) + " session(s) de "
+              + userName + " révoquée(s).",
+            true
+          );
+        } catch (error) {
+          showMessage($("#sessions-message"), error.message);
           button.disabled = false;
         }
       });
