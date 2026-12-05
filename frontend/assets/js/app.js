@@ -134,9 +134,89 @@ async function loadOverview() {
   }
 }
 
+function updateBulkRevokeOptions(sessionsByUser) {
+  const select = $("#bulk-revoke-user");
+  const button = $("#bulk-revoke-user-button");
+  if (!select || !button) return;
+
+  const previousValue = select.value;
+  const eligibleUsers = [...sessionsByUser.entries()]
+    .filter(([, userInfo]) => userInfo.count > 1)
+    .sort((a, b) => a[1].name.localeCompare(b[1].name, "fr"));
+
+  select.replaceChildren();
+  const placeholder = document.createElement("option");
+  placeholder.value = "";
+  placeholder.textContent = eligibleUsers.length
+    ? "Choisir un utilisateur…"
+    : "Aucun utilisateur avec plusieurs sessions";
+  select.append(placeholder);
+
+  eligibleUsers.forEach(([userId, userInfo]) => {
+    const option = document.createElement("option");
+    option.value = userId;
+    option.textContent = userInfo.name + " · " + userInfo.count + " sessions";
+    option.dataset.userName = userInfo.name;
+    option.dataset.sessionCount = String(userInfo.count);
+    select.append(option);
+  });
+
+  select.disabled = eligibleUsers.length === 0;
+  if (previousValue && eligibleUsers.some(([userId]) => userId === previousValue)) {
+    select.value = previousValue;
+  } else {
+    select.value = "";
+  }
+  button.disabled = !select.value;
+}
+
+function bindBulkSessionRevoke() {
+  const select = $("#bulk-revoke-user");
+  const button = $("#bulk-revoke-user-button");
+  if (!select || !button || button.dataset.bound === "true") return;
+
+  button.dataset.bound = "true";
+  select.addEventListener("change", () => {
+    button.disabled = !select.value;
+  });
+
+  button.addEventListener("click", async () => {
+    const userId = select.value;
+    const option = select.selectedOptions[0];
+    if (!userId || !option) return;
+
+    const userName = option.dataset.userName || option.textContent;
+    const sessionCount = Number(option.dataset.sessionCount) || 0;
+    const confirmation = "Révoquer les " + sessionCount + " sessions de "
+      + userName + " ? L'utilisateur sera déconnecté de tous ses appareils.";
+    if (!window.confirm(confirmation)) return;
+
+    button.disabled = true;
+    select.disabled = true;
+    try {
+      const result = await request(
+        "/sessions/user/" + encodeURIComponent(userId),
+        { method: "DELETE" }
+      );
+      await loadSessions();
+      showMessage(
+        $("#sessions-message"),
+        (result.revoked_count ?? sessionCount) + " session(s) de "
+          + userName + " révoquée(s).",
+        true
+      );
+    } catch (error) {
+      showMessage($("#sessions-message"), error.message);
+      select.disabled = false;
+      button.disabled = !select.value;
+    }
+  });
+}
+
 async function loadSessions() {
   const body = $("#sessions-body");
   if (!body) return;
+  bindBulkSessionRevoke();
 
   try {
     const data = await request("/sessions");
@@ -145,26 +225,22 @@ async function loadSessions() {
     const sessionsByUser = new Map();
     data.sessions.forEach((session) => {
       const userId = String(session.user_id || "");
-      if (userId) {
-        sessionsByUser.set(userId, (sessionsByUser.get(userId) || 0) + 1);
-      }
+      if (!userId) return;
+
+      const userInfo = sessionsByUser.get(userId) || {
+        count: 0,
+        name: session.nom || "Utilisateur",
+      };
+      userInfo.count += 1;
+      sessionsByUser.set(userId, userInfo);
     });
+    updateBulkRevokeOptions(sessionsByUser);
 
     body.innerHTML = data.sessions.map((session) => {
       const created = new Date(session.created_at);
       const duration = Number.isNaN(created.getTime())
         ? "—"
         : Math.max(0, Math.floor((Date.now() - created.getTime()) / 60000)) + " min";
-      const userId = String(session.user_id || "");
-      const userSessionCount = userId ? sessionsByUser.get(userId) || 0 : 0;
-      const bulkAction = userSessionCount > 1
-        ? '<button class="btn btn-danger" data-revoke-user="' + escapeHtml(userId)
-          + '" data-user-name="' + escapeHtml(session.nom)
-          + '" data-session-count="' + userSessionCount
-          + '" title="Révoquer toutes les sessions de cet utilisateur">Tout révoquer ('
-          + userSessionCount + ")</button>"
-        : "";
-
       return "<tr>"
         + "<td>" + escapeHtml(session.nom) + "</td>"
         + "<td>" + escapeHtml(session.departement || "—") + "</td>"
@@ -175,7 +251,6 @@ async function loadSessions() {
         + "<td>" + duration + "</td>"
         + '<td><div class="session-actions">'
         + '<button class="btn btn-danger" data-revoke="' + escapeHtml(session.session_ref) + '">Révoquer</button>'
-        + bulkAction
         + "</div></td>"
         + "</tr>";
     }).join("") || '<tr><td class="empty" colspan="8">Aucune session active.</td></tr>';
@@ -189,34 +264,6 @@ async function loadSessions() {
           await loadSessions();
         } catch (error) {
           window.alert(error.message);
-          button.disabled = false;
-        }
-      });
-    });
-
-    body.querySelectorAll("[data-revoke-user]").forEach((button) => {
-      button.addEventListener("click", async () => {
-        const userName = button.dataset.userName || "cet utilisateur";
-        const sessionCount = Number(button.dataset.sessionCount) || 0;
-        const confirmation = "Révoquer les " + sessionCount + " sessions de "
-          + userName + " ? L'utilisateur sera déconnecté de tous ses appareils.";
-        if (!window.confirm(confirmation)) return;
-
-        button.disabled = true;
-        try {
-          const result = await request(
-            "/sessions/user/" + encodeURIComponent(button.dataset.revokeUser),
-            { method: "DELETE" }
-          );
-          await loadSessions();
-          showMessage(
-            $("#sessions-message"),
-            (result.revoked_count ?? sessionCount) + " session(s) de "
-              + userName + " révoquée(s).",
-            true
-          );
-        } catch (error) {
-          showMessage($("#sessions-message"), error.message);
           button.disabled = false;
         }
       });
