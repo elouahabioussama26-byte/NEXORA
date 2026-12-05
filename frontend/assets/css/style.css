@@ -264,3 +264,42 @@ tbody tr:hover { background: #fbfdff; }
   .form-grid { grid-template-columns: 1fr; }
   .form-card { padding: 24px; }
 }
+
+
+/* Admin page workspaces */
+.users-workspace .panel-heading,
+.users-table-panel .panel-heading {
+  margin-bottom: 16px;
+}
+
+.form-block h3 {
+  margin: 0 0 14px;
+  color: #24344d;
+  font-size: 14px;
+}
+
+.form-block + .form-block {
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+
+.form-help {
+  margin: -5px 0 15px;
+  font-size: 12px;
+}
+
+.logs-toolbar {
+  justify-content: flex-end;
+  margin-bottom: 8px;
+}
+
+@media (max-width: 640px) {
+  .logs-toolbar {
+    justify-content: stretch;
+  }
+
+  .logs-toolbar .btn {
+    flex: 1 1 auto;
+  }
+}
