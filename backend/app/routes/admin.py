@@ -26,7 +26,7 @@ async def overview(request: Request):
 
     return {
         "active_sessions": other_users_sessions,
-        "users": await users.count_documents({}),
+        "users": await users.count_documents({"role": {"$in": ["it", "rh"]}}),
         "departments": await departments.count_documents({}),
         "login_events": await login_history.count_documents({}),
     }
