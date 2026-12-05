@@ -373,3 +373,15 @@ tbody tr:hover { background: #fbfdff; }
     font-size: 12px;
   }
 }
+
+/* Actions in the admin sessions table */
+.session-actions {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.session-actions .btn {
+  padding: 7px 10px;
+  font-size: 12px;
+}
