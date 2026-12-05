@@ -254,12 +254,22 @@ async function loadUsers() {
           + '<button class="btn btn-light" data-edit="' + escapeHtml(user.id) + '">Modifier</button>'
           + '<button class="btn ' + actionClass + '" data-toggle-user="' + escapeHtml(user.id) + '">'
           + action + "</button></div>";
+      const departmentLabel = user.departement_nom
+        ? '<span class="department-chip">' + escapeHtml(user.departement_nom) + "</span>"
+        : '<span class="department-chip department-chip-empty">Non affecté</span>';
+      const roleClass = isAdminAccount
+        ? "badge-admin"
+        : user.role === "it"
+          ? "badge-role-it"
+          : user.role === "rh"
+            ? "badge-role-rh"
+            : "badge-role";
 
       return "<tr" + (isAdminAccount ? ' class="admin-user-row"' : "") + ">"
         + "<td>" + escapeHtml(user.nom) + "</td>"
-        + "<td>" + escapeHtml(user.departement_nom || "—") + "</td>"
+        + "<td>" + departmentLabel + "</td>"
         + "<td>" + escapeHtml(user.email) + "</td>"
-        + '<td><span class="badge ' + (isAdminAccount ? "badge-admin" : "badge-role") + '">'
+        + '<td><span class="badge role-badge ' + roleClass + '">'
         + escapeHtml(user.role.toUpperCase()) + "</span></td>"
         + '<td><span class="badge ' + (user.statut === "actif" ? "" : "badge-off") + '">'
         + escapeHtml(user.statut) + "</span></td>"

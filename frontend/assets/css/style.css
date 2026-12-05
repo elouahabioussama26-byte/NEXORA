@@ -536,3 +536,59 @@ tbody tr:hover { background: #fbfdff; }
     min-height: calc(100vh - 68px);
   }
 }
+
+/* Users table: visually separate department from access role. */
+.department-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 9px;
+  border: 1px solid #dce4ee;
+  border-radius: 7px;
+  background: #f5f7fa;
+  color: #536176;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.department-chip::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 2px;
+  background: #94a3b8;
+}
+
+.department-chip-empty {
+  color: #94a3b8;
+  font-weight: 500;
+  font-style: italic;
+}
+
+.role-badge {
+  padding: 5px 9px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: .7px;
+}
+
+.badge-role-it {
+  border-color: #c9ddff;
+  background: #eaf2ff;
+  color: #1d4ed8;
+}
+
+.badge-role-rh {
+  border-color: #e3d2ff;
+  background: #f4edff;
+  color: #6d28d9;
+}
+
+.role-badge.badge-admin {
+  border-color: #c5d1e5;
+  background: #e3ebf8;
+  color: #17345f;
+}
