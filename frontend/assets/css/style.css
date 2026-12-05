@@ -1823,3 +1823,22 @@ tbody tr:hover { background: #fbfdff; }
     width: 94px;
   }
 }
+
+
+/* Keep the title banner visible while the IT / RH content scrolls. */
+@media (min-width: 761px) {
+  body[data-role="it"] .developer-hero,
+  body[data-role="rh"] .hr-hero {
+    position: sticky;
+    top: 84px;
+    z-index: 8;
+    isolation: isolate;
+    box-shadow: 0 8px 22px rgba(24, 43, 72, .13);
+  }
+}
+
+/* Hide the optional security label: keep the appbar focused on the user and logout. */
+.appbar-security,
+.security-indicator {
+  display: none !important;
+}
