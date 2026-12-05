@@ -28,7 +28,6 @@ async def test_revoked_session_token_cannot_be_reused():
     assert not await revoke_session(session["session_ref"])
 
 
-
 @pytest.mark.asyncio
 async def test_bulk_revocation_only_affects_the_selected_user():
     target_user = {
