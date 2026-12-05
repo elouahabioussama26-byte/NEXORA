@@ -235,6 +235,19 @@ function resetUserForm() {
   showMessage($("#user-message"), "");
 }
 
+function activateUsersTab(panelId) {
+  document.querySelectorAll("[data-users-tab]").forEach((button) => {
+    const active = button.dataset.usersTab === panelId;
+    button.classList.toggle("is-active", active);
+    button.setAttribute("aria-selected", String(active));
+    button.tabIndex = active ? 0 : -1;
+  });
+
+  document.querySelectorAll(".users-tab-panel").forEach((panel) => {
+    panel.hidden = panel.id !== panelId;
+  });
+}
+
 function editUser(userId) {
   const user = usersCache.find((item) => item.id === userId);
   if (!user) return;
@@ -248,7 +261,8 @@ function editUser(userId) {
   $("#user-password-row").hidden = true;
   $("#user-form-title").textContent = "Modifier un utilisateur";
   $("#save-user").textContent = "Enregistrer les modifications";
-  $("#user-form").scrollIntoView({ behavior: "smooth", block: "center" });
+  activateUsersTab("user-form-panel");
+  $("#user-form-panel").scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 async function saveUser(event) {
@@ -436,6 +450,10 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   if (document.body.dataset.protected === "true") currentUser();
+
+  document.querySelectorAll("[data-users-tab]").forEach((button) => {
+    button.addEventListener("click", () => activateUsersTab(button.dataset.usersTab));
+  });
 
   if ($("#user-form")) $("#user-form").addEventListener("submit", saveUser);
   if ($("#user-cancel")) $("#user-cancel").addEventListener("click", resetUserForm);
