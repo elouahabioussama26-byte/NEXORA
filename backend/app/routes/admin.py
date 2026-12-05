@@ -16,10 +16,16 @@ router = APIRouter(prefix="/api/admin", tags=["admin"])
 
 @router.get("/overview")
 async def overview(request: Request):
-    await current_user(request, ["admin"])
+    admin_user = await current_user(request, ["admin"])
+    admin_id = str(admin_user["_id"])
+    active_sessions = await list_sessions()
+    other_users_sessions = sum(
+        1 for session in active_sessions
+        if session.get("user_id") != admin_id
+    )
 
     return {
-        "active_sessions": len(await list_sessions()),
+        "active_sessions": other_users_sessions,
         "users": await users.count_documents({}),
         "departments": await departments.count_documents({}),
         "login_events": await login_history.count_documents({}),
