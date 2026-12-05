@@ -6,9 +6,22 @@
   <title>Connexion | NEXORA</title>
   <link rel="stylesheet" href="/assets/css/style.css">
 </head>
-<body>
-  <main class="form-card">
-    <img class="logo" src="/assets/images/nexora-logo.jpg" alt="NEXORA — Innovation, Technology, Better Tomorrow">
+<body class="login-page">
+  <header class="appbar appbar-enterprise">
+    <div class="appbar-brand-group">
+      <a class="brand" href="/login.html" aria-label="NEXORA — accueil">
+        <img src="/assets/images/nexora-logo.jpg" alt="NEXORA">
+      </a>
+      <span class="appbar-brand-divider" aria-hidden="true"></span>
+      <div class="appbar-product-copy">
+        <strong>NEXORA</strong>
+        <span>Portail entreprise</span>
+      </div>
+    </div>
+  </header>
+
+  <main class="login-main">
+    <section class="form-card">
     <h1>Connexion</h1>
     <p class="muted">Accédez à votre espace de travail.</p>
 
@@ -24,6 +37,7 @@
       <button class="btn" type="submit">Se connecter</button>
       <div id="login-message" class="message" role="alert"></div>
     </form>
+    </section>
   </main>
 
   <script src="/assets/js/app.js"></script>
