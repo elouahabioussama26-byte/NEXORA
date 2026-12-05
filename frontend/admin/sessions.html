@@ -7,14 +7,34 @@
   <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body data-protected="true" data-role="admin">
-  <header class="appbar">
-    <a class="brand" href="dashboard.html"><img src="/assets/images/nexora-logo.jpg" alt="NEXORA"></a>
+<header class="appbar appbar-enterprise">
+    <div class="appbar-brand-group">
+      <a class="brand" href="dashboard.html" aria-label="NEXORA — accueil">
+        <img src="/assets/images/nexora-logo.jpg" alt="NEXORA">
+      </a>
+      <span class="appbar-brand-divider" aria-hidden="true"></span>
+      <div class="appbar-product-copy">
+        <strong>NEXORA</strong>
+        <span>Administration</span>
+      </div>
+    </div>
     <div class="top-right">
-      <button id="avatar" class="avatar-square" type="button" data-logout title="Se déconnecter" aria-label="Se déconnecter"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M10 17l5-5-5-5"></path>
-        <path d="M15 12H3"></path>
-        <path d="M12 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"></path>
-      </svg></button>
+      <div class="appbar-security"><span class="security-indicator"></span> SESSION SÉCURISÉE</div>
+      <div class="appbar-identity">
+        <span id="current-user-initials" class="appbar-avatar" aria-hidden="true">NX</span>
+        <span class="appbar-user-copy">
+          <strong id="current-user-name">Chargement...</strong>
+          <small id="current-role" class="role-label">ESPACE EMPLOYÉ</small>
+        </span>
+      </div>
+      <button id="avatar" class="appbar-logout" type="button" data-logout title="Se déconnecter" aria-label="Se déconnecter">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 17l5-5-5-5"></path>
+          <path d="M15 12H3"></path>
+          <path d="M12 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"></path>
+        </svg>
+        <span>Déconnexion</span>
+      </button>
     </div>
   </header>
 
