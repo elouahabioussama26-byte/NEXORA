@@ -130,7 +130,6 @@ async function loadSessions() {
       }
     });
 
-    const usersWithBulkAction = new Set();
     body.innerHTML = data.sessions.map((session) => {
       const created = new Date(session.created_at);
       const duration = Number.isNaN(created.getTime())
@@ -138,11 +137,7 @@ async function loadSessions() {
         : Math.max(0, Math.floor((Date.now() - created.getTime()) / 60000)) + " min";
       const userId = String(session.user_id || "");
       const userSessionCount = userId ? sessionsByUser.get(userId) || 0 : 0;
-      const showBulkAction = userSessionCount > 1 && !usersWithBulkAction.has(userId);
-
-      if (showBulkAction) usersWithBulkAction.add(userId);
-
-      const bulkAction = showBulkAction
+      const bulkAction = userSessionCount > 1
         ? '<button class="btn btn-danger" data-revoke-user="' + escapeHtml(userId)
           + '" data-user-name="' + escapeHtml(session.nom)
           + '" data-session-count="' + userSessionCount
