@@ -3,61 +3,175 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>IT | NEXORA</title>
+  <title>Espace IT | NEXORA</title>
   <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body data-protected="true" data-role="it">
-  <header class="appbar">
-    <a class="brand" href="dashboard.html"><img src="/assets/images/nexora-logo.jpg" alt="NEXORA"></a>
+
+  <header class="appbar appbar-enterprise">
+    <div class="appbar-brand-group">
+      <a class="brand" href="dashboard.html" aria-label="NEXORA — accueil">
+        <img src="/assets/images/nexora-logo.jpg" alt="NEXORA">
+      </a>
+      <span class="appbar-brand-divider" aria-hidden="true"></span>
+      <div class="appbar-product-copy">
+        <strong>NEXORA</strong>
+        <span>Espace IT · Développement</span>
+      </div>
+    </div>
     <div class="top-right">
-      <span id="current-role" class="role-label">IT</span>
-      <button id="avatar" class="avatar-square" type="button" data-logout title="Se déconnecter" aria-label="Se déconnecter"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M10 17l5-5-5-5"></path>
-        <path d="M15 12H3"></path>
-        <path d="M12 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"></path>
-      </svg></button>
+      <div class="appbar-security"><span class="security-indicator"></span> SESSION SÉCURISÉE</div>
+      <div class="appbar-identity">
+        <span id="current-user-initials" class="appbar-avatar" aria-hidden="true">NX</span>
+        <span class="appbar-user-copy">
+          <strong id="current-user-name">Chargement...</strong>
+          <small id="current-role" class="role-label">ESPACE EMPLOYÉ</small>
+        </span>
+      </div>
+      <button id="avatar" class="appbar-logout" type="button" data-logout title="Se déconnecter" aria-label="Se déconnecter">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 17l5-5-5-5"></path>
+          <path d="M15 12H3"></path>
+          <path d="M12 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"></path>
+        </svg>
+        <span>Déconnexion</span>
+      </button>
     </div>
   </header>
-
-  <div class="layout">
-    <aside class="sidebar">
-      <div class="side-title">ESPACE IT</div>
-      <a class="nav-link active" href="dashboard.html"><span>▦</span> Tableau technique</a>
-      <a class="nav-link" href="#logs"><span>≡</span> Logs récents</a>
+  <div class="layout workspace-layout">
+    <aside class="sidebar workspace-sidebar" aria-label="Navigation de l'espace IT">
+      <div class="side-title">ESPACE DÉVELOPPEUR</div>
+      <a class="nav-link active" href="#overview"><span>▦</span> Vue d'ensemble</a>
+      <a class="nav-link" href="#repositories"><span>⌘</span> Dépôts GitHub</a>
+      <a class="nav-link" href="#pull-requests"><span>⑂</span> Pull requests</a>
+      <a class="nav-link" href="#pipelines"><span>⇄</span> CI / CD</a>
+      <a class="nav-link" href="#activity"><span>◷</span> Activité</a>
+      <div class="sidebar-note">
+        <strong>Workspace développeur</strong>
+        Un seul espace pour suivre le code, les revues et les intégrations continues.
+      </div>
     </aside>
 
-    <main class="content">
-      <div class="page-head">
+    <main class="content workspace-content">
+      <section class="developer-hero" id="overview">
         <div>
-          <h1>Tableau de bord IT</h1>
-          <div class="muted">État des services et événements récents.</div>
+          <div class="workspace-eyebrow">Espace IT · Ingénierie logicielle</div>
+          <h1>Developer workspace</h1>
+          <p>Retrouvez au même endroit vos dépôts, pull requests, revues de code et pipelines de livraison.</p>
         </div>
-        <button class="btn btn-light" type="button" onclick="loadIT()">Actualiser</button>
+        <div class="developer-hero-aside">
+          <div class="github-mark" aria-label="GitHub">GH</div>
+          <span class="workspace-demo-note">APERÇU · DONNÉES FICTIVES</span>
+        </div>
+      </section>
+
+      <div class="dev-metrics" aria-label="Indicateurs de démonstration">
+        <article class="dev-metric">
+          <div class="dev-metric-top"><span class="dev-metric-label">Dépôts suivis</span><span class="dev-metric-icon">⌘</span></div>
+          <div class="dev-metric-value">04</div>
+          <div class="dev-metric-foot">Projets de l'espace de travail</div>
+        </article>
+        <article class="dev-metric">
+          <div class="dev-metric-top"><span class="dev-metric-label">Pull requests ouvertes</span><span class="dev-metric-icon">⑂</span></div>
+          <div class="dev-metric-value">06</div>
+          <div class="dev-metric-foot">Revues à effectuer</div>
+        </article>
+        <article class="dev-metric">
+          <div class="dev-metric-top"><span class="dev-metric-label">Commits cette semaine</span><span class="dev-metric-icon">⌁</span></div>
+          <div class="dev-metric-value">28</div>
+          <div class="dev-metric-foot">Activité de l'équipe</div>
+        </article>
+        <article class="dev-metric">
+          <div class="dev-metric-top"><span class="dev-metric-label">Pipelines réussis</span><span class="dev-metric-icon">✓</span></div>
+          <div class="dev-metric-value">3/4</div>
+          <div class="dev-metric-foot">Dernières exécutions simulées</div>
+        </article>
       </div>
 
-      <section class="panel">
-        <h2>Statut des services</h2>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Service</th><th>État</th></tr></thead>
-            <tbody id="services-body"></tbody>
-          </table>
-        </div>
-      </section>
+      <div class="dev-main-grid">
+        <div>
+          <section class="workspace-panel" id="repositories">
+            <div class="workspace-panel-heading">
+              <div><h2>Dépôts GitHub</h2><p>Vue synthétique des projets suivis par l'équipe.</p></div>
+              <span class="workspace-count">4 dépôts</span>
+            </div>
+            <div class="repo-grid">
+              <article class="repo-card">
+                <div class="repo-card-head"><span class="repo-symbol">NX</span><h3>NEXORA</h3><span class="repo-visibility">Privé</span></div>
+                <p>Application interne de gestion des utilisateurs et des sessions.</p>
+                <div class="repo-meta"><span class="repo-language">Python</span><span>Branche main</span><span>2 PR ouvertes</span></div>
+              </article>
+              <article class="repo-card">
+                <div class="repo-card-head"><span class="repo-symbol">API</span><h3>nexora-api</h3><span class="repo-visibility">Privé</span></div>
+                <p>Services backend, authentification et points d'accès REST.</p>
+                <div class="repo-meta"><span class="repo-language">Python</span><span>Branche develop</span><span>1 PR ouverte</span></div>
+              </article>
+              <article class="repo-card">
+                <div class="repo-card-head"><span class="repo-symbol">UI</span><h3>nexora-web</h3><span class="repo-visibility">Privé</span></div>
+                <p>Interface web et composants du tableau de bord.</p>
+                <div class="repo-meta"><span class="repo-language">JavaScript</span><span>Branche main</span><span>2 PR ouvertes</span></div>
+              </article>
+              <article class="repo-card">
+                <div class="repo-card-head"><span class="repo-symbol">OPS</span><h3>nexora-infra</h3><span class="repo-visibility">Privé</span></div>
+                <p>Configuration des environnements, conteneurs et déploiements.</p>
+                <div class="repo-meta"><span class="repo-language">Docker</span><span>Branche main</span><span>1 PR ouverte</span></div>
+              </article>
+            </div>
+          </section>
 
-      <section class="panel" id="logs">
-        <h2>Logs récents</h2>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Email</th><th>Événement</th><th>Date</th></tr></thead>
-            <tbody id="it-logs-body"></tbody>
-          </table>
+          <section class="workspace-panel" id="pull-requests">
+            <div class="workspace-panel-heading">
+              <div><h2>Pull requests & revues</h2><p>Exemples de demandes en attente de revue ou de validation.</p></div>
+              <span class="workspace-count">3 exemples</span>
+            </div>
+            <div class="table-wrap">
+              <table class="dev-table">
+                <thead><tr><th>Demande</th><th>Dépôt</th><th>Responsable</th><th>État</th></tr></thead>
+                <tbody>
+                  <tr><td><span class="pr-number">#24</span><span class="pr-title">Renforcer la gestion des sessions</span></td><td>NEXORA</td><td>Équipe Backend</td><td><span class="dev-status warning">Revue requise</span></td></tr>
+                  <tr><td><span class="pr-number">#25</span><span class="pr-title">Améliorer le tableau de bord</span></td><td>nexora-web</td><td>Équipe Frontend</td><td><span class="dev-status">En discussion</span></td></tr>
+                  <tr><td><span class="pr-number">#26</span><span class="pr-title">Mettre à jour le pipeline CI</span></td><td>nexora-infra</td><td>Équipe DevOps</td><td><span class="dev-status success">Approuvée</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
         </div>
-      </section>
+
+        <div>
+          <section class="workspace-panel" id="pipelines">
+            <div class="workspace-panel-heading">
+              <div><h2>CI / CD · Pipelines</h2><p>Suivi des étapes d'intégration continue.</p></div>
+              <span class="workspace-count">Exemple</span>
+            </div>
+            <div class="pipeline-list">
+              <div class="pipeline-item"><span class="pipeline-name">Tests automatisés<small>NEXORA · workflow tests</small></span><span class="dev-status success">Réussi</span></div>
+              <div class="pipeline-item"><span class="pipeline-name">Analyse qualité<small>nexora-web · lint</small></span><span class="dev-status success">Réussi</span></div>
+              <div class="pipeline-item"><span class="pipeline-name">Build application<small>nexora-api · build</small></span><span class="dev-status success">Réussi</span></div>
+              <div class="pipeline-item"><span class="pipeline-name">Déploiement staging<small>nexora-infra · deploy</small></span><span class="dev-status warning">En attente</span></div>
+            </div>
+          </section>
+
+          <section class="workspace-panel" id="activity">
+            <div class="workspace-panel-heading">
+              <div><h2>Activité récente</h2><p>Exemples d'événements d'équipe.</p></div>
+              <span class="workspace-count">Cette semaine</span>
+            </div>
+            <div class="activity-list">
+              <div class="activity-item"><span class="activity-avatar">BE</span><div class="activity-copy"><strong>Backend</strong> a poussé des modifications sur <strong>NEXORA</strong>.</div><span class="activity-time">Il y a 20 min</span></div>
+              <div class="activity-item"><span class="activity-avatar">FE</span><div class="activity-copy"><strong>Frontend</strong> a soumis une pull request sur <strong>nexora-web</strong>.</div><span class="activity-time">Il y a 1 h</span></div>
+              <div class="activity-item"><span class="activity-avatar">DO</span><div class="activity-copy"><strong>DevOps</strong> a validé le workflow de build.</div><span class="activity-time">Hier</span></div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <div class="hr-demo-caption">
+        <span aria-hidden="true">ⓘ</span>
+        Maquette de l'espace développeur : les indicateurs, dépôts, pull requests et pipelines affichés sont des données de démonstration. La connexion réelle à l'API GitHub pourra être ajoutée ultérieurement.
+      </div>
     </main>
   </div>
 
   <script src="/assets/js/app.js"></script>
-  <script>loadIT();</script>
 </body>
 </html>
