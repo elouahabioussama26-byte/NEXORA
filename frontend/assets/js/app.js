@@ -96,7 +96,27 @@ async function currentUser() {
       return;
     }
 
-    if ($("#current-role")) $("#current-role").textContent = user.role.toUpperCase();
+    const roleLabels = {
+      admin: "ADMINISTRATION",
+      it: "DÉVELOPPEMENT IT",
+      rh: "RESSOURCES HUMAINES",
+    };
+    const roleElement = $("#current-role");
+    if (roleElement) roleElement.textContent = roleLabels[user.role] || user.role.toUpperCase();
+
+    const nameElement = $("#current-user-name");
+    if (nameElement) nameElement.textContent = user.nom || user.email || "Utilisateur";
+
+    const initialsElement = $("#current-user-initials");
+    if (initialsElement) {
+      const displayName = (user.nom || user.email || "NX").trim();
+      initialsElement.textContent = displayName
+        .split(/\s+/)
+        .slice(0, 2)
+        .map((part) => part.charAt(0))
+        .join("")
+        .toUpperCase();
+    }
   } catch {
     window.location.replace("/login.html");
   }
@@ -422,6 +442,25 @@ async function deleteUser(userId, button) {
   }
 }
 
+
+function filterJobRows() {
+  const search = ($("#jobs-search")?.value || "").trim().toLowerCase();
+  const department = $("#jobs-department")?.value || "all";
+  const rows = document.querySelectorAll("#jobs-body .job-row");
+  let visibleCount = 0;
+
+  rows.forEach((row) => {
+    const matchesText = row.textContent.toLowerCase().includes(search);
+    const matchesDepartment = department === "all" || row.dataset.department === department;
+    const visible = matchesText && matchesDepartment;
+    row.hidden = !visible;
+    if (visible) visibleCount += 1;
+  });
+
+  const counter = $("#jobs-visible-count");
+  if (counter) counter.textContent = visibleCount + " poste(s)";
+}
+
 async function saveDepartment(event) {
   event.preventDefault();
 
@@ -559,6 +598,11 @@ document.addEventListener("DOMContentLoaded", () => {
   if ($("#department-form")) $("#department-form").addEventListener("submit", saveDepartment);
   if ($("#refresh-logs")) $("#refresh-logs").addEventListener("click", loadLogs);
   if ($("#delete-all-logs")) $("#delete-all-logs").addEventListener("click", deleteAllLogs);
+  const jobsSearch = $("#jobs-search");
+  const jobsDepartment = $("#jobs-department");
+  if (jobsSearch) jobsSearch.addEventListener("input", filterJobRows);
+  if (jobsDepartment) jobsDepartment.addEventListener("change", filterJobRows);
+
   if ($("#session-search")) $("#session-search").addEventListener("input", () => filterTable("#session-search", "#sessions-body"));
   if ($("#user-search")) $("#user-search").addEventListener("input", () => filterTable("#user-search", "#users-body"));
 });

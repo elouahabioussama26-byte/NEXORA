@@ -3,47 +3,113 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RH | NEXORA</title>
+  <title>Espace RH | NEXORA</title>
   <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body data-protected="true" data-role="rh">
-  <header class="appbar">
-    <a class="brand" href="dashboard.html"><img src="/assets/images/nexora-logo.jpg" alt="NEXORA"></a>
+
+  <header class="appbar appbar-enterprise">
+    <div class="appbar-brand-group">
+      <a class="brand" href="dashboard.html" aria-label="NEXORA — accueil">
+        <img src="/assets/images/nexora-logo.jpg" alt="NEXORA">
+      </a>
+      <span class="appbar-brand-divider" aria-hidden="true"></span>
+      <div class="appbar-product-copy">
+        <strong>NEXORA</strong>
+        <span>Espace RH · Recrutement</span>
+      </div>
+    </div>
     <div class="top-right">
-      <span id="current-role" class="role-label">RH</span>
-      <button id="avatar" class="avatar-square" type="button" data-logout title="Se déconnecter" aria-label="Se déconnecter"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M10 17l5-5-5-5"></path>
-        <path d="M15 12H3"></path>
-        <path d="M12 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"></path>
-      </svg></button>
+      <div class="appbar-security"><span class="security-indicator"></span> SESSION SÉCURISÉE</div>
+      <div class="appbar-identity">
+        <span id="current-user-initials" class="appbar-avatar" aria-hidden="true">NX</span>
+        <span class="appbar-user-copy">
+          <strong id="current-user-name">Chargement...</strong>
+          <small id="current-role" class="role-label">ESPACE EMPLOYÉ</small>
+        </span>
+      </div>
+      <button id="avatar" class="appbar-logout" type="button" data-logout title="Se déconnecter" aria-label="Se déconnecter">
+        <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M10 17l5-5-5-5"></path>
+          <path d="M15 12H3"></path>
+          <path d="M12 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"></path>
+        </svg>
+        <span>Déconnexion</span>
+      </button>
     </div>
   </header>
-
-  <div class="layout">
-    <aside class="sidebar">
-      <div class="side-title">ESPACE RH</div>
+  <div class="layout workspace-layout">
+    <aside class="sidebar workspace-sidebar" aria-label="Navigation de l'espace RH">
+      <div class="side-title">RESSOURCES HUMAINES</div>
       <a class="nav-link active" href="#jobs"><span>▤</span> Postes ouverts</a>
-      <a class="nav-link" href="#applications"><span>♙</span> Candidatures</a>
+      <div class="sidebar-note">
+        <strong>Recrutement</strong>
+        Une vue unique pour consulter les postes publiés et leur statut.
+      </div>
     </aside>
 
-    <main class="content">
-      <div class="page-head">
+    <main class="content workspace-content">
+      <section class="hr-hero">
         <div>
-          <h1>Tableau de bord RH</h1>
-          <div class="muted">Module de recrutement.</div>
+          <div class="workspace-eyebrow">Espace RH · Recrutement</div>
+          <h1>Postes & opportunités</h1>
+          <p>Consultez les postes ouverts au sein de NEXORA, leurs départements, leurs types de contrat et leur statut.</p>
         </div>
-      </div>
-
-      <section class="panel" id="jobs">
-        <h2>Postes ouverts</h2>
-        <p class="muted">Titre, département, date de publication et statut.</p>
-        <div class="empty">Aucun poste disponible.</div>
+        <div class="hr-hero-mark" aria-hidden="true">RH</div>
       </section>
 
-      <section class="panel" id="applications">
-        <h2>Candidatures</h2>
-        <p class="muted">Nom du candidat, poste, date et statut.</p>
-        <div class="empty">Aucune candidature disponible.</div>
+      <section class="hr-summary" aria-label="Indicateurs de démonstration">
+        <article class="hr-summary-card"><span>Postes présentés</span><strong>04</strong></article>
+        <article class="hr-summary-card"><span>Postes ouverts</span><strong>03</strong></article>
+        <article class="hr-summary-card"><span>Départements concernés</span><strong>02</strong></article>
+      </section>
+
+      <section class="workspace-panel hr-jobs-panel" id="jobs">
+        <div class="hr-jobs-toolbar">
+          <div>
+            <h2>Liste des postes</h2>
+            <p id="jobs-visible-count">4 postes</p>
+          </div>
+          <div class="hr-jobs-filters">
+            <input class="field" id="jobs-search" type="search" placeholder="Rechercher un poste..." aria-label="Rechercher un poste">
+            <select class="field" id="jobs-department" aria-label="Filtrer par département">
+              <option value="all">Tous les départements</option>
+              <option value="it">IT</option>
+              <option value="rh">RH</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table class="dev-table">
+            <thead>
+              <tr><th>Poste</th><th>Département</th><th>Contrat</th><th>Lieu</th><th>Publication</th><th>Statut</th></tr>
+            </thead>
+            <tbody id="jobs-body">
+              <tr class="job-row" data-department="it">
+                <td><div class="job-title">Développeur Backend Python</div><div class="job-reference">JOB-2026-014</div></td>
+                <td><span class="department-chip">IT</span></td><td>CDI</td><td>Béni Mellal · Hybride</td><td>03 déc. 2026</td><td><span class="job-status open">Ouvert</span></td>
+              </tr>
+              <tr class="job-row" data-department="it">
+                <td><div class="job-title">Ingénieur DevOps</div><div class="job-reference">JOB-2026-013</div></td>
+                <td><span class="department-chip">IT</span></td><td>CDI</td><td>Casablanca</td><td>30 nov. 2026</td><td><span class="job-status review">Entretiens</span></td>
+              </tr>
+              <tr class="job-row" data-department="it">
+                <td><div class="job-title">Technicien Support Informatique</div><div class="job-reference">JOB-2026-012</div></td>
+                <td><span class="department-chip">IT</span></td><td>Stage</td><td>Béni Mellal</td><td>27 nov. 2026</td><td><span class="job-status open">Ouvert</span></td>
+              </tr>
+              <tr class="job-row" data-department="rh">
+                <td><div class="job-title">Chargé(e) des Ressources Humaines</div><div class="job-reference">JOB-2026-011</div></td>
+                <td><span class="department-chip">RH</span></td><td>CDD</td><td>Casablanca</td><td>24 nov. 2026</td><td><span class="job-status closed">Clôturé</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="hr-demo-caption">
+          <span aria-hidden="true">ⓘ</span>
+          Interface de démonstration : les postes ci-dessus sont des exemples statiques. Le module RH n'est pas encore relié à une collection de recrutement dans MongoDB.
+        </div>
       </section>
     </main>
   </div>
