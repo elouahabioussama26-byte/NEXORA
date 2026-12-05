@@ -1842,3 +1842,192 @@ tbody tr:hover { background: #fbfdff; }
 .security-indicator {
   display: none !important;
 }
+
+
+/* Green enterprise appbar: only the brand and logout action remain. */
+.appbar-enterprise {
+  height: 72px;
+  min-height: 72px;
+  flex: 0 0 72px;
+  padding: 0 clamp(16px, 2.5vw, 30px);
+  background: linear-gradient(105deg, #14532d 0%, #166534 58%, #15803d 100%);
+  color: #fff;
+  border-bottom: 1px solid rgba(220, 252, 231, .18);
+  box-shadow: 0 4px 16px rgba(20, 83, 45, .18);
+  backdrop-filter: none;
+}
+
+.appbar-enterprise .appbar-brand-divider {
+  background: rgba(236, 253, 245, .3);
+}
+
+.appbar-enterprise .appbar-product-copy strong {
+  color: #fff;
+}
+
+.appbar-enterprise .appbar-product-copy span {
+  color: rgba(236, 253, 245, .82);
+}
+
+.appbar-enterprise .top-right {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0;
+  min-width: 0;
+}
+
+.appbar-enterprise .appbar-logout {
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid rgba(236, 253, 245, .38);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, .12);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+  transition: background .16s ease, border-color .16s ease;
+}
+
+.appbar-enterprise .appbar-logout:hover {
+  border-color: rgba(255, 255, 255, .72);
+  background: rgba(255, 255, 255, .22);
+  color: #fff;
+}
+
+.appbar-enterprise .appbar-logout:focus-visible {
+  outline: 3px solid rgba(187, 247, 208, .85);
+  outline-offset: 2px;
+}
+
+/* Desktop IT/RH shell:
+   appbar and sidebar stay fixed; the main content is the only scroll area.
+   The hero/title panel is sticky at the top of that scroll area. */
+@media (min-width: 761px) {
+  body[data-role="it"],
+  body[data-role="rh"] {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100vh;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  body[data-role="it"] .appbar-enterprise,
+  body[data-role="rh"] .appbar-enterprise {
+    position: relative;
+    top: auto;
+    z-index: 30;
+  }
+
+  body[data-role="it"] .workspace-layout,
+  body[data-role="rh"] .workspace-layout {
+    display: flex;
+    width: 100%;
+    height: calc(100vh - 72px);
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    align-items: stretch;
+  }
+
+  body[data-role="it"] .workspace-sidebar,
+  body[data-role="rh"] .workspace-sidebar {
+    position: relative;
+    top: auto;
+    left: auto;
+    width: 236px;
+    min-width: 236px;
+    max-width: 236px;
+    height: 100%;
+    min-height: 0;
+    flex: 0 0 236px;
+    align-self: stretch;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  body[data-role="it"] .workspace-content,
+  body[data-role="rh"] .workspace-content {
+    width: auto;
+    max-width: none;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
+    flex: 1 1 auto;
+    margin: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    padding: 24px 30px 38px;
+  }
+
+  body[data-role="it"] .developer-hero,
+  body[data-role="rh"] .hr-hero {
+    position: sticky;
+    top: 0;
+    z-index: 12;
+    align-self: stretch;
+    width: 100%;
+    flex: 0 0 auto;
+    isolation: isolate;
+    box-shadow: 0 8px 20px rgba(24, 43, 72, .14);
+  }
+}
+
+/* Mobile/tablet: natural page scroll, compact horizontal navigation,
+   and title panel remains pinned just below the green appbar. */
+@media (max-width: 760px) {
+  .appbar-enterprise {
+    height: 68px;
+    min-height: 68px;
+    flex-basis: 68px;
+    padding: 0 13px;
+  }
+
+  body[data-role="it"],
+  body[data-role="rh"] {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: 100vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  body[data-role="it"] .workspace-layout,
+  body[data-role="rh"] .workspace-layout {
+    display: block;
+    width: 100%;
+    height: auto;
+    min-height: calc(100vh - 68px);
+    overflow: visible;
+  }
+
+  body[data-role="it"] .workspace-content,
+  body[data-role="rh"] .workspace-content {
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    padding: 18px 13px 30px;
+  }
+
+  body[data-role="it"] .developer-hero,
+  body[data-role="rh"] .hr-hero {
+    position: sticky;
+    top: 68px;
+    z-index: 12;
+    align-self: stretch;
+    width: 100%;
+    box-shadow: 0 7px 18px rgba(24, 43, 72, .12);
+  }
+
+  .appbar-enterprise .appbar-logout {
+    min-height: 36px;
+    padding: 0 12px;
+  }
+}
