@@ -479,9 +479,9 @@ function renderOverviewAnalytics(sessions, store, persisted) {
       ? "maintenant"
       : start.toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"});
     note.textContent = "Historique local sur ce navigateur depuis le " + dateText
-      + ". Les courbes se construisent pendant que le Dashboard est ouvert (échantillon toutes les 15 minutes). "
+      + ". Les sessions sont vérifiées chaque minute et la courbe d’activité est échantillonnée toutes les 15 minutes, uniquement lorsque le Dashboard reste ouvert. "
       + "Les révocations/fins anticipées sont déduites des sessions disparues avant leur expiration prévue ; "
-      + "ce ne sont pas des événements de révocation enregistrés par le serveur."
+      + "cela peut aussi correspondre à une déconnexion et ce ne sont pas des événements de révocation enregistrés par le serveur."
       + (persisted ? "" : " Le navigateur n’a pas permis d’enregistrer cet historique local.");
   }
 }
