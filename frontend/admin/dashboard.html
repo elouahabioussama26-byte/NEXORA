@@ -47,6 +47,7 @@
         </div>
       </div>
 
+<div class="overview-scroll">
       <section class="grid">
         <article class="card">
           <div class="metric-label">Sessions actives</div>
@@ -64,21 +65,89 @@
           <div class="metric-label">Événements de connexion</div>
           <div class="metric-value" id="login-count">—</div>
         </article>
+      </section
+
+      <section class="overview-analytics" aria-labelledby="analytics-title">
+        <div class="analytics-heading">
+          <div>
+            <h2 id="analytics-title">Statistiques des sessions</h2>
+            <p class="muted">Répartition, activité et cycle de vie des sessions.</p>
+          </div>
+          <button class="btn btn-light analytics-refresh" id="refresh-analytics" type="button">Actualiser</button>
+        </div>
+
+        <div class="analytics-grid">
+          <article class="analytics-card">
+            <div class="analytics-card-heading">
+              <div>
+                <h3>Sessions par département</h3>
+                <p>Répartition des sessions actuellement actives.</p>
+              </div>
+              <span class="analytics-live-badge">En direct</span>
+            </div>
+            <div class="analytics-chart" id="department-chart">
+              <p class="chart-empty">Chargement des sessions…</p>
+            </div>
+          </article>
+
+          <article class="analytics-card">
+            <div class="analytics-card-heading">
+              <div>
+                <h3>Sessions actives dans le temps</h3>
+                <p>Évolution observée sur les dernières 24 heures.</p>
+              </div>
+              <span class="analytics-period">24 h</span>
+            </div>
+            <div class="analytics-chart" id="active-trend-chart">
+              <p class="chart-empty">Collecte du premier point…</p>
+            </div>
+          </article>
+
+          <article class="analytics-card">
+            <div class="analytics-card-heading">
+              <div>
+                <h3>Créations vs expirations</h3>
+                <p>Événements observés sur les 7 derniers jours.</p>
+              </div>
+              <span class="analytics-period">7 jours</span>
+            </div>
+            <div class="analytics-chart" id="lifecycle-chart">
+              <p class="chart-empty">Préparation des données…</p>
+            </div>
+          </article>
+
+          <article class="analytics-card">
+            <div class="analytics-card-heading">
+              <div>
+                <h3>Révocations / fins anticipées</h3>
+                <p>Sessions disparues avant leur expiration prévue.</p>
+              </div>
+              <span class="analytics-period">7 jours</span>
+            </div>
+            <div class="analytics-chart" id="revocations-chart">
+              <p class="chart-empty">Préparation des données…</p>
+            </div>
+          </article>
+        </div>
+
+        <p class="analytics-disclaimer" id="analytics-data-note">
+          L’historique est collecté localement sur ce navigateur à partir de la première ouverture de cette page.
+        </p>
       </section>
 
-      <section class="panel">
-        <div class="panel-heading">
-          <h2>Gestion des sessions</h2>
-          <a class="btn" href="sessions.html">Consulter les sessions</a>
-        </div>
-        <p class="muted">Consultez les sessions actives, leur dernière activité et révoquez celles qui ne doivent plus être utilisées.</p>
-      </section>
+
+
+
+</div>
 
       <div id="overview-message" class="message" role="status"></div>
     </main>
   </div>
 
   <script src="/assets/js/app.js"></script>
-  <script>loadOverview();</script>
+  <script>
+    loadOverview();
+    document.querySelector("#refresh-analytics")?.addEventListener("click", loadOverview);
+  </script>
 </body>
 </html>
