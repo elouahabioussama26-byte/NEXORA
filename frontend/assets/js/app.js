@@ -122,15 +122,394 @@ async function currentUser() {
   }
 }
 
-async function loadOverview() {
+
+const OVERVIEW_ANALYTICS_KEY = "nexora.admin.session.analytics.v1";
+const OVERVIEW_ANALYTICS_RETENTION = 30 * 24 * 60 * 60 * 1000;
+const OVERVIEW_SNAPSHOT_INTERVAL = 15 * 60 * 1000;
+let overviewAnalyticsTimer = null;
+let overviewAnalyticsBusy = false;
+
+function emptyOverviewAnalytics() {
+  return {
+    firstCollectedAt: new Date().toISOString(),
+    sessions: {},
+    events: [],
+    snapshots: [],
+  };
+}
+
+function readOverviewAnalytics() {
   try {
-    const data = await request("/admin/overview");
+    const stored = JSON.parse(localStorage.getItem(OVERVIEW_ANALYTICS_KEY) || "null");
+    if (!stored || typeof stored !== "object") return emptyOverviewAnalytics();
+    return {
+      firstCollectedAt: stored.firstCollectedAt || new Date().toISOString(),
+      sessions: stored.sessions && typeof stored.sessions === "object" ? stored.sessions : {},
+      events: Array.isArray(stored.events) ? stored.events : [],
+      snapshots: Array.isArray(stored.snapshots) ? stored.snapshots : [],
+    };
+  } catch {
+    return emptyOverviewAnalytics();
+  }
+}
+
+function writeOverviewAnalytics(store) {
+  try {
+    localStorage.setItem(OVERVIEW_ANALYTICS_KEY, JSON.stringify(store));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function syncOverviewAnalytics(sessions) {
+  const now = Date.now();
+  const cutoff = now - OVERVIEW_ANALYTICS_RETENTION;
+  const store = readOverviewAnalytics();
+  const currentRefs = new Set();
+
+  sessions.forEach((session) => {
+    const sessionRef = String(session.session_ref || "");
+    if (!sessionRef) return;
+    currentRefs.add(sessionRef);
+
+    const createdAt = Date.parse(session.created_at || "");
+    const expiresAt = Date.parse(session.expires_at || "");
+    let tracked = store.sessions[sessionRef];
+
+    if (!tracked) {
+      tracked = {
+        createdAt: Number.isFinite(createdAt) ? createdAt : now,
+        expiresAt: Number.isFinite(expiresAt) ? expiresAt : null,
+        lastSeenAt: now,
+        endedAt: null,
+        endType: null,
+        department: session.departement || "Sans département",
+      };
+      store.sessions[sessionRef] = tracked;
+      store.events.push({
+        type: "created",
+        at: tracked.createdAt,
+        sessionRef,
+      });
+    } else {
+      tracked.expiresAt = Number.isFinite(expiresAt) ? expiresAt : tracked.expiresAt;
+      tracked.lastSeenAt = now;
+      tracked.department = session.departement || tracked.department || "Sans département";
+    }
+  });
+
+  Object.entries(store.sessions).forEach(([sessionRef, tracked]) => {
+    if (currentRefs.has(sessionRef) || tracked.endedAt) return;
+
+    const expectedExpiry = Number(tracked.expiresAt) || 0;
+    const endType = expectedExpiry && now >= expectedExpiry ? "expired" : "early_end";
+    tracked.endedAt = now;
+    tracked.endType = endType;
+    store.events.push({
+      type: endType,
+      at: now,
+      sessionRef,
+    });
+  });
+
+  const lastSnapshot = store.snapshots[store.snapshots.length - 1];
+  if (!lastSnapshot || now - Number(lastSnapshot.at) >= OVERVIEW_SNAPSHOT_INTERVAL) {
+    store.snapshots.push({ at: now, active: sessions.length });
+  }
+
+  store.events = store.events.filter((event) => Number(event.at) >= cutoff);
+  store.snapshots = store.snapshots.filter((snapshot) => Number(snapshot.at) >= now - 8 * 24 * 60 * 60 * 1000);
+
+  Object.entries(store.sessions).forEach(([sessionRef, tracked]) => {
+    if (tracked.endedAt && Number(tracked.endedAt) < cutoff) {
+      delete store.sessions[sessionRef];
+    }
+  });
+
+  return { store, persisted: writeOverviewAnalytics(store) };
+}
+
+function analyticsEmpty(message) {
+  return '<p class="chart-empty">' + escapeHtml(message) + "</p>";
+}
+
+function renderDepartmentChart(container, sessions) {
+  if (!container) return;
+  const counts = new Map();
+  sessions.forEach((session) => {
+    const department = String(session.departement || "").trim() || "Sans département";
+    counts.set(department, (counts.get(department) || 0) + 1);
+  });
+
+  const entries = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  const total = sessions.length;
+  if (!total) {
+    container.innerHTML = analyticsEmpty("Aucune session active à répartir.");
+    return;
+  }
+
+  const colors = ["#2563eb", "#0f9f82", "#e5a32b", "#8b5cf6", "#e16b5c", "#64748b", "#0e7490"];
+  const radius = 58;
+  const circumference = 2 * Math.PI * radius;
+  let offset = 0;
+  const circles = entries.map(([name, count], index) => {
+    const length = circumference * count / total;
+    const circle = '<circle cx="100" cy="88" r="' + radius
+      + '" fill="none" stroke="' + colors[index % colors.length]
+      + '" stroke-width="25" stroke-dasharray="' + length.toFixed(2) + " "
+      + (circumference - length).toFixed(2) + '" stroke-dashoffset="-' + offset.toFixed(2)
+      + '" transform="rotate(-90 100 88)"><title>' + escapeHtml(name) + " : " + count
+      + " session(s)</title></circle>";
+    offset += length;
+    return circle;
+  }).join("");
+
+  const legend = entries.map(([name, count], index) =>
+    '<div class="chart-legend-row"><span class="chart-legend-key" style="background:'
+      + colors[index % colors.length] + '"></span><span class="chart-legend-name">'
+      + escapeHtml(name) + '</span><strong>' + count + "</strong></div>"
+  ).join("");
+
+  container.innerHTML = '<div class="department-chart-layout"><svg class="donut-chart" viewBox="0 0 200 176" role="img" aria-label="Répartition des '
+    + total + ' sessions actives par département">' + circles
+    + '<text x="100" y="84" class="donut-total">' + total + '</text>'
+    + '<text x="100" y="103" class="donut-label">sessions</text></svg>'
+    + '<div class="chart-legend">' + legend + "</div></div>";
+}
+
+function renderLineChart(container, points, field, color, emptyMessage) {
+  if (!container) return;
+  const valid = points.filter((point) => Number.isFinite(point[field]));
+  if (!valid.length) {
+    container.innerHTML = analyticsEmpty(emptyMessage);
+    return;
+  }
+
+  const width = 620;
+  const height = 218;
+  const left = 42;
+  const right = 18;
+  const top = 18;
+  const bottom = 34;
+  const plotWidth = width - left - right;
+  const plotHeight = height - top - bottom;
+  const maxValue = Math.max(1, Math.ceil(Math.max(...valid.map((point) => point[field])) * 1.15));
+  const y = (value) => top + plotHeight - (value / maxValue) * plotHeight;
+  const x = (index) => left + (index / Math.max(1, points.length - 1)) * plotWidth;
+  const grid = [0, 0.5, 1].map((ratio) => {
+    const value = Math.round(maxValue * ratio);
+    const yy = y(value);
+    return '<line x1="' + left + '" y1="' + yy + '" x2="' + (width-right) + '" y2="' + yy
+      + '" class="chart-gridline"/><text x="' + (left-10) + '" y="' + (yy+4)
+      + '" class="chart-axis-label" text-anchor="end">' + value + "</text>";
+  }).join("");
+
+  let path = "";
+  let drawing = false;
+  points.forEach((point,index) => {
+    if (!Number.isFinite(point[field])) {
+      drawing = false;
+      return;
+    }
+    path += (drawing ? " L " : " M ") + x(index).toFixed(2) + " " + y(point[field]).toFixed(2);
+    drawing = true;
+  });
+
+  const dots = points.map((point,index) => Number.isFinite(point[field])
+    ? '<circle cx="' + x(index) + '" cy="' + y(point[field]) + '" r="4" fill="' + color
+      + '" class="chart-point"><title>' + escapeHtml(point.label) + " : " + point[field] + "</title></circle>"
+    : ""
+  ).join("");
+
+  const xLabels = points.map((point,index) => {
+    if (!point.axisLabel) return "";
+    return '<text x="' + x(index) + '" y="' + (height-9)
+      + '" class="chart-axis-label" text-anchor="middle">' + escapeHtml(point.axisLabel) + "</text>";
+  }).join("");
+
+  container.innerHTML = '<div class="chart-svg-wrap"><svg class="analytics-svg" viewBox="0 0 '
+    + width + " " + height + '" role="img" aria-label="Évolution des sessions actives">'
+    + grid + '<path d="' + path + '" class="chart-line" stroke="' + color + '"/>'
+    + dots + xLabels + "</svg></div>";
+}
+
+function renderGroupedBarChart(container, rows) {
+  if (!container) return;
+  const width = 620;
+  const height = 218;
+  const left = 36;
+  const right = 16;
+  const top = 18;
+  const bottom = 36;
+  const plotHeight = height - top - bottom;
+  const plotWidth = width - left - right;
+  const maxValue = Math.max(1, Math.ceil(Math.max(0, ...rows.flatMap((row) => [row.created, row.expired])) * 1.2));
+  const y = (value) => top + plotHeight - (value / maxValue) * plotHeight;
+  const groupWidth = plotWidth / rows.length;
+  const barWidth = Math.min(18, groupWidth * 0.24);
+  const grid = [0, 0.5, 1].map((ratio) => {
+    const value = Math.round(maxValue * ratio);
+    const yy = y(value);
+    return '<line x1="' + left + '" y1="' + yy + '" x2="' + (width-right)
+      + '" y2="' + yy + '" class="chart-gridline"/><text x="' + (left-9)
+      + '" y="' + (yy+4) + '" class="chart-axis-label" text-anchor="end">' + value + "</text>";
+  }).join("");
+
+  const bars = rows.map((row,index) => {
+    const center = left + groupWidth * (index + 0.5);
+    const createdHeight = (row.created / maxValue) * plotHeight;
+    const expiredHeight = (row.expired / maxValue) * plotHeight;
+    return '<rect x="' + (center-barWidth-2) + '" y="' + y(row.created) + '" width="' + barWidth
+      + '" height="' + createdHeight + '" rx="3" fill="#2563eb"><title>'
+      + escapeHtml(row.label) + " — Créations : " + row.created + "</title></rect>"
+      + '<rect x="' + (center+2) + '" y="' + y(row.expired) + '" width="' + barWidth
+      + '" height="' + expiredHeight + '" rx="3" fill="#0f9f82"><title>'
+      + escapeHtml(row.label) + " — Expirations : " + row.expired + "</title></rect>"
+      + '<text x="' + center + '" y="' + (height-10)
+      + '" class="chart-axis-label" text-anchor="middle">' + escapeHtml(row.label) + "</text>";
+  }).join("");
+
+  container.innerHTML = '<div class="chart-svg-wrap"><svg class="analytics-svg" viewBox="0 0 '
+    + width + " " + height + '" role="img" aria-label="Créations et expirations de sessions sur sept jours">'
+    + grid + bars + "</svg></div>"
+    + '<div class="chart-inline-legend"><span><i class="legend-dot legend-created"></i>Créations</span>'
+    + '<span><i class="legend-dot legend-expired"></i>Expirations</span></div>';
+}
+
+function renderRevocationChart(container, rows) {
+  if (!container) return;
+  const width = 620;
+  const height = 218;
+  const left = 36;
+  const right = 16;
+  const top = 18;
+  const bottom = 36;
+  const plotHeight = height - top - bottom;
+  const plotWidth = width - left - right;
+  const maxValue = Math.max(1, Math.ceil(Math.max(0, ...rows.map((row) => row.earlyEnd)) * 1.2));
+  const y = (value) => top + plotHeight - (value / maxValue) * plotHeight;
+  const groupWidth = plotWidth / rows.length;
+  const barWidth = Math.min(34, groupWidth * 0.45);
+  const grid = [0, 0.5, 1].map((ratio) => {
+    const value = Math.round(maxValue * ratio);
+    const yy = y(value);
+    return '<line x1="' + left + '" y1="' + yy + '" x2="' + (width-right)
+      + '" y2="' + yy + '" class="chart-gridline"/><text x="' + (left-9)
+      + '" y="' + (yy+4) + '" class="chart-axis-label" text-anchor="end">' + value + "</text>";
+  }).join("");
+
+  const bars = rows.map((row,index) => {
+    const center = left + groupWidth * (index + 0.5);
+    const valueHeight = (row.earlyEnd / maxValue) * plotHeight;
+    return '<rect x="' + (center-barWidth/2) + '" y="' + y(row.earlyEnd)
+      + '" width="' + barWidth + '" height="' + valueHeight + '" rx="4" fill="#e5a32b"><title>'
+      + escapeHtml(row.label) + " — Fins anticipées : " + row.earlyEnd + "</title></rect>"
+      + '<text x="' + center + '" y="' + (height-10)
+      + '" class="chart-axis-label" text-anchor="middle">' + escapeHtml(row.label) + "</text>";
+  }).join("");
+
+  const total = rows.reduce((sum,row)=>sum+row.earlyEnd,0);
+  container.innerHTML = '<div class="chart-svg-wrap"><svg class="analytics-svg" viewBox="0 0 '
+    + width + " " + height + '" role="img" aria-label="Fins anticipées de sessions sur sept jours">'
+    + grid + bars + "</svg></div>"
+    + (total ? '<p class="chart-footnote">' + total + ' fin(s) anticipée(s) détectée(s).</p>'
+      : '<p class="chart-footnote">Aucune fin anticipée détectée depuis le début du suivi local.</p>');
+}
+
+function buildDailyOverviewEvents(events, now) {
+  const rows = [];
+  const today = new Date(now);
+  today.setHours(0,0,0,0);
+  for (let index=6; index>=0; index--) {
+    const day = new Date(today);
+    day.setDate(today.getDate()-index);
+    const nextDay = new Date(day);
+    nextDay.setDate(day.getDate()+1);
+    const dayEvents = events.filter((event) => {
+      const at = Number(event.at);
+      return at >= day.getTime() && at < nextDay.getTime();
+    });
+    rows.push({
+      label: day.toLocaleDateString("fr-FR",{weekday:"short"}).replace(".",""),
+      created: dayEvents.filter((event)=>event.type==="created").length,
+      expired: dayEvents.filter((event)=>event.type==="expired").length,
+      earlyEnd: dayEvents.filter((event)=>event.type==="early_end").length,
+    });
+  }
+  return rows;
+}
+
+function buildHourlyOverviewSnapshots(snapshots, now) {
+  const currentHour = new Date(now);
+  currentHour.setMinutes(0,0,0);
+  const rows = [];
+  for (let index=23; index>=0; index--) {
+    const start = currentHour.getTime() - index * 60 * 60 * 1000;
+    const end = start + 60 * 60 * 1000;
+    const matching = snapshots.filter((snapshot) => Number(snapshot.at) >= start && Number(snapshot.at) < end);
+    const latest = matching.sort((a,b)=>Number(a.at)-Number(b.at)).slice(-1)[0];
+    const timeLabel = new Date(start).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+    rows.push({
+      label: timeLabel,
+      axisLabel: index % 6 === 0 || index === 0 ? timeLabel : "",
+      active: latest ? Number(latest.active) : null,
+    });
+  }
+  return rows;
+}
+
+function renderOverviewAnalytics(sessions, store, persisted) {
+  renderDepartmentChart($("#department-chart"), sessions);
+  renderLineChart(
+    $("#active-trend-chart"),
+    buildHourlyOverviewSnapshots(store.snapshots, Date.now()),
+    "active",
+    "#2563eb",
+    "La courbe apparaîtra au fil de la collecte (un échantillon toutes les 15 minutes)."
+  );
+  const daily = buildDailyOverviewEvents(store.events, Date.now());
+  renderGroupedBarChart($("#lifecycle-chart"), daily);
+  renderRevocationChart($("#revocations-chart"), daily);
+
+  const note = $("#analytics-data-note");
+  if (note) {
+    const start = new Date(store.firstCollectedAt);
+    const dateText = Number.isNaN(start.getTime())
+      ? "maintenant"
+      : start.toLocaleString("fr-FR",{dateStyle:"medium",timeStyle:"short"});
+    note.textContent = "Historique local sur ce navigateur depuis le " + dateText
+      + ". Les sessions sont vérifiées chaque minute et la courbe d’activité est échantillonnée toutes les 15 minutes, uniquement lorsque le Dashboard reste ouvert. "
+      + "Les révocations/fins anticipées sont déduites des sessions disparues avant leur expiration prévue ; "
+      + "cela peut aussi correspondre à une déconnexion et ce ne sont pas des événements de révocation enregistrés par le serveur."
+      + (persisted ? "" : " Le navigateur n’a pas permis d’enregistrer cet historique local.");
+  }
+}
+
+async function loadOverview() {
+  if (overviewAnalyticsBusy) return;
+  overviewAnalyticsBusy = true;
+  try {
+    const [data, sessionData] = await Promise.all([
+      request("/admin/overview"),
+      request("/sessions"),
+    ]);
+    const sessions = Array.isArray(sessionData.sessions) ? sessionData.sessions : [];
     $("#active-count").textContent = data.active_sessions;
     $("#user-count").textContent = data.users;
     $("#department-count").textContent = data.departments;
     $("#login-count").textContent = data.login_events;
+
+    const analytics = syncOverviewAnalytics(sessions);
+    renderOverviewAnalytics(sessions, analytics.store, analytics.persisted);
   } catch (error) {
     showMessage($("#overview-message"), error.message);
+  } finally {
+    overviewAnalyticsBusy = false;
+  }
+
+  if (!overviewAnalyticsTimer && $("#department-chart")) {
+    overviewAnalyticsTimer = window.setInterval(loadOverview, 60 * 1000);
   }
 }
 
