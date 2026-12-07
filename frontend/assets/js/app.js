@@ -1,6 +1,7 @@
 const API = "/api";
 const $ = (selector) => document.querySelector(selector);
 let usersCache = [];
+let sessionDurationTimer = null;
 
 async function request(path, options = {}) {
   const headers = { ...(options.headers || {}) };
@@ -592,6 +593,32 @@ function bindBulkSessionRevoke() {
   });
 }
 
+function formatSessionElapsed(createdAt) {
+  const timestamp = Number(createdAt);
+  if (!Number.isFinite(timestamp) || timestamp <= 0) return "—";
+
+  const elapsedSeconds = Math.max(0, Math.floor((Date.now() - timestamp) / 1000));
+  const minutes = Math.floor(elapsedSeconds / 60);
+  const seconds = elapsedSeconds % 60;
+
+  return String(minutes).padStart(2, "0") + ":"
+    + String(seconds).padStart(2, "0");
+}
+
+function updateSessionDurations() {
+  document.querySelectorAll("#sessions-body .session-duration[data-created-at]")
+    .forEach((cell) => {
+      cell.textContent = formatSessionElapsed(cell.dataset.createdAt);
+    });
+}
+
+function startSessionDurationClock() {
+  updateSessionDurations();
+  if (sessionDurationTimer !== null) return;
+
+  sessionDurationTimer = window.setInterval(updateSessionDurations, 1000);
+}
+
 async function loadSessions() {
   const body = $("#sessions-body");
   if (!body) return;
@@ -616,10 +643,9 @@ async function loadSessions() {
     updateBulkRevokeOptions(sessionsByUser);
 
     body.innerHTML = data.sessions.map((session) => {
-      const created = new Date(session.created_at);
-      const duration = Number.isNaN(created.getTime())
-        ? "—"
-        : Math.max(0, Math.floor((Date.now() - created.getTime()) / 60000)) + " min";
+      const createdAt = Date.parse(session.created_at || "");
+      const duration = Number.isFinite(createdAt) ? formatSessionElapsed(createdAt) : "—";
+      const durationTimestamp = Number.isFinite(createdAt) ? createdAt : "";
       return "<tr>"
         + "<td>" + escapeHtml(session.nom) + "</td>"
         + "<td>" + escapeHtml(session.departement || "—") + "</td>"
@@ -627,12 +653,14 @@ async function loadSessions() {
         + "<td>" + formatDate(session.created_at) + "</td>"
         + "<td>" + formatDate(session.last_activity) + "</td>"
         + '<td><span class="badge">Active</span></td>'
-        + "<td>" + duration + "</td>"
+        + '<td class="session-duration" data-created-at="' + durationTimestamp + '">' + duration + "</td>"
         + '<td><div class="session-actions">'
         + '<button class="btn btn-danger" data-revoke="' + escapeHtml(session.session_ref) + '">Révoquer</button>'
         + "</div></td>"
         + "</tr>";
     }).join("") || '<tr><td class="empty" colspan="8">Aucune session active.</td></tr>';
+
+    startSessionDurationClock();
 
     body.querySelectorAll("[data-revoke]").forEach((button) => {
       button.addEventListener("click", async () => {
