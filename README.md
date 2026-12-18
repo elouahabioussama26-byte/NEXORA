@@ -36,7 +36,7 @@ export MONGODB_DATABASE="nexora"
 export REDIS_URL="redis://localhost:6379/0"
 export SESSION_TTL="1800"
 export COOKIE_SECURE="false"
-export ADMIN_EMAIL="admin@nexora.local"
+export ADMIN_EMAIL="admin@nexora.com"
 export ADMIN_PASSWORD="Choose-A-Strong-Password"
 ```
 
